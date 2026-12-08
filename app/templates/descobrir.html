@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Descobrir{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+  <h1 class="text-3xl font-semibold tracking-tight">Descobrir</h1>
+  <p class="mt-2 max-w-prose text-[15px] leading-6 text-muted dark:text-night-muted">
+    Materiais para assistir e ler no seu nível. A descoberta chega na Etapa 3,
+    e o ranking com base no seu feedback, na Etapa 6.
+  </p>
+
+  <div class="mt-10 grid gap-10 border-t border-line pt-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] dark:border-night-line">
+    <div>
+      <p class="max-w-xs font-jp text-2xl leading-relaxed text-muted dark:text-night-muted" lang="ja">
+        ちょうどいい<br>にほんごを、<br>見つける。
+      </p>
+      <p class="mt-4 max-w-xs text-sm leading-6 text-muted dark:text-night-muted">
+        Encontrar o material que você entende quase todo, sem ser fácil demais.
+      </p>
+    </div>
+
+    <ol class="divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
+      <li class="py-5">
+        <div class="flex items-baseline gap-3">
+          <span class="text-xs tabular-nums text-muted dark:text-night-muted">01</span>
+          <h2 class="font-medium">Fontes que você escolhe</h2>
+        </div>
+        <p class="mt-1 pl-7 text-sm leading-6 text-muted dark:text-night-muted">
+          Canais do YouTube por RSS (sem chave), sites e podcasts de texto, ou uma URL colada.
+        </p>
+      </li>
+      <li class="py-5">
+        <div class="flex items-baseline gap-3">
+          <span class="text-xs tabular-nums text-muted dark:text-night-muted">02</span>
+          <h2 class="font-medium">Análise em segundo plano</h2>
+        </div>
+        <p class="mt-1 pl-7 text-sm leading-6 text-muted dark:text-night-muted">
+          Os vídeos aparecem na hora; a cobertura vai sendo preenchida sem travar a tela.
+        </p>
+      </li>
+      <li class="py-5">
+        <div class="flex items-baseline gap-3">
+          <span class="text-xs tabular-nums text-muted dark:text-night-muted">03</span>
+          <h2 class="font-medium">Sugestões no seu nível</h2>
+        </div>
+        <p class="mt-1 pl-7 text-sm leading-6 text-muted dark:text-night-muted">
+          Faixa de cobertura ideal, repetição das palavras novas e qualidade da legenda.
+        </p>
+      </li>
+    </ol>
+  </div>
+
+  <p class="mt-10 text-sm text-muted dark:text-night-muted">
+    Enquanto isso, você já pode <a href="/analisar" class="underline underline-offset-4 hover:text-ink dark:hover:text-night-ink">analisar um texto</a>.
+  </p>
+</div>
+{% endblock %}

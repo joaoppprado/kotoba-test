@@ -1,0 +1,168 @@
+from __future__ import annotations
+
+import re
+import sqlite3
+
+from tests.helpers import T1, T2
+
+COVERAGE_RE = re.compile(r'([\d.]+)\s*<span class="text-lg">%</span>')
+ANALYSIS_ID_RE = re.compile(r"/analisar/(\d+)/palavra")
+HTMX = {"HX-Request": "true"}
+
+
+def coverage(html: str) -> float | None:
+    match = COVERAGE_RE.search(html)
+    return float(match.group(1)) if match else None
+
+
+def analysis_id(html: str) -> int:
+    match = ANALYSIS_ID_RE.search(html)
+    assert match, "id da análise não apareceu no HTML"
+    return int(match.group(1))
+
+
+def analyze(client, text: str, htmx: bool = False) -> str:
+    headers = HTMX if htmx else {}
+    response = client.post("/analisar", data={"text": text}, headers=headers)
+    assert response.status_code == 200
+    return response.text
+
+
+def test_four_screens(client):
+    for path in ("/", "/descobrir", "/analisar", "/configuracoes"):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        assert "kotoba" in response.text
+
+
+def test_analyze_creates_history(client):
+    html = analyze(client, T1)
+    assert "cobertura estimada" in html
+    page = client.get("/analisar").text
+    assert "私は毎日" in page
+
+
+def test_htmx_returns_partial(client):
+    html = analyze(client, T1, htmx=True)
+    assert "<html" not in html.lower()
+    assert "cobertura estimada" in html
+
+
+def test_mark_known_recalculates(client, app):
+    html = analyze(client, T2)
+    aid = analysis_id(html)
+    before = coverage(html)
+    response = client.post(
+        f"/analisar/{aid}/palavra",
+        data={"lemma": "猫", "display": "猫", "action": "known"},
+        headers=HTMX,
+    )
+    assert response.status_code == 200
+    after = coverage(response.text)
+    assert after is not None and before is not None and after > before
+    assert 'value="猫"' not in response.text
+    conn = sqlite3.connect(app.state.paths.real_db)
+    row = conn.execute("SELECT status, origin FROM word_knowledge WHERE lemma_norm='猫'").fetchone()
+    assert row == ("known", "manual")
+
+
+def test_ignore_then_undo(client):
+    html = analyze(client, T2)
+    aid = analysis_id(html)
+    client.post(
+        f"/analisar/{aid}/palavra",
+        data={"lemma": "猫", "display": "猫", "action": "ignored"},
+        headers=HTMX,
+    )
+    page = client.get("/configuracoes").text
+    assert "猫" in page
+    response = client.post(
+        "/configuracoes/ignoradas/remover", data={"lemma": "猫"}, follow_redirects=True
+    )
+    assert response.status_code == 200
+    assert '<span class="font-jp">猫</span>' not in response.text
+
+
+def test_theme_cookie_persists(client):
+    client.post("/configuracoes/tema", data={"tema": "dark"})
+    assert 'class="dark"' in client.get("/").text
+    client.post("/configuracoes/tema", data={"tema": "light"})
+    assert 'class="dark"' not in client.get("/").text
+
+
+def test_demo_mode_isolated(client, app):
+    analyze(client, T1)
+    real = sqlite3.connect(app.state.paths.real_db).execute("SELECT COUNT(*) FROM analyses").fetchone()[0]
+    client.post("/configuracoes/demo")
+    page = client.get("/").text
+    assert "Modo demo ligado" in page
+    real_after = sqlite3.connect(app.state.paths.real_db).execute("SELECT COUNT(*) FROM analyses").fetchone()[0]
+    assert real_after == real
+    client.post("/configuracoes/demo")
+    assert "Modo demo ligado" not in client.get("/").text
+
+
+def test_empty_text_error(client):
+    response = client.post("/analisar", data={"text": "   "})
+    assert "Cole um texto para analisar" in response.text
+
+
+def test_too_long_error(client):
+    response = client.post("/analisar", data={"text": "あ" * 100_001})
+    assert "o limite é" in response.text
+
+
+def test_history_open_and_delete(client, app):
+    aid = analysis_id(analyze(client, T1))
+    opened = client.get(f"/analisar/historico/{aid}")
+    assert opened.status_code == 200
+    assert T1 in opened.text
+    client.post(f"/analisar/historico/{aid}/excluir")
+    conn = sqlite3.connect(app.state.paths.real_db)
+    assert conn.execute("SELECT COUNT(*) FROM analyses WHERE id=?", (aid,)).fetchone()[0] == 0
+
+
+def test_404_page(client):
+    response = client.get("/nao-existe")
+    assert response.status_code == 404
+    assert "Página não encontrada" in response.text
+
+
+def test_html_is_escaped(client):
+    response = client.post("/analisar", data={"text": "<script>alert(1)</script>"})
+    assert "<script>alert(1)</script>" not in response.text
+    assert "&lt;script&gt;" in response.text
+
+
+def test_config_add_and_remove_known(client):
+    client.post("/configuracoes/conhecidas", data={"palavra": "東京"})
+    assert '<span class="font-jp">東京</span>' in client.get("/configuracoes").text
+    client.post("/configuracoes/conhecidas/remover", data={"lemma": "東京"})
+    assert '<span class="font-jp">東京</span>' not in client.get("/configuracoes").text
+
+
+def test_import_known(client):
+    client.post("/configuracoes/importar", data={"linhas": "猫\n映画"})
+    page = client.get("/configuracoes").text
+    assert "猫" in page and "映画" in page
+
+
+def test_band_setting_changes_chip(client):
+    client.post("/configuracoes/faixa", data={"band_min": 50, "band_max": 70})
+    assert "chip-ideal" in analyze(client, T1)
+    client.post("/configuracoes/faixa", data={"band_min": 90, "band_max": 98})
+    assert "chip-hard" in analyze(client, T1)
+
+
+def test_invalid_band_rejected(client):
+    response = client.post(
+        "/configuracoes/faixa", data={"band_min": 90, "band_max": 80}, follow_redirects=True
+    )
+    assert "mínimo menor que o máximo" in response.text
+
+
+def test_onboarding_hides_after_first_analysis(client):
+    assert "Comece por aqui" in client.get("/").text
+    analyze(client, T1)
+    assert "Comece por aqui" not in client.get("/").text
+    assert "Comece por aqui" in client.get("/?intro=1").text

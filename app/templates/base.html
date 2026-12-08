@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR" class="{{ 'dark' if theme == 'dark' else '' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}kotoba{% endblock %} · estudo de japonês</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            paper: '#f7f4ee',
+            surface: '#fffdf9',
+            ink: '#1f2933',
+            muted: '#667085',
+            line: '#e4ded3',
+            accent: '#b23a2e',
+            night: '#111418',
+            'night-surface': '#191e25',
+            'night-line': '#2b323b',
+            'night-ink': '#e7e4dd',
+            'night-muted': '#98a2ac',
+          },
+          fontFamily: {
+            sans: ['"Segoe UI"', 'system-ui', 'sans-serif'],
+            jp: ['"Yu Gothic UI"', '"Hiragino Sans"', 'Meiryo', '"Noto Sans JP"', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body class="min-h-screen bg-paper font-sans text-ink antialiased dark:bg-night dark:text-night-ink">
+  <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
+
+  <header class="border-b border-line dark:border-night-line">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+      <a href="/" class="flex items-center gap-2.5" aria-label="kotoba, início">
+        <span class="grid h-6 w-6 place-items-center rounded-[3px] bg-accent font-jp text-[13px] font-semibold leading-none text-white">日</span>
+        <span class="text-[15px] font-semibold tracking-tight">kotoba</span>
+      </a>
+      <nav class="flex items-center gap-0.5 overflow-x-auto text-sm" aria-label="Principal">
+        {% for item in nav %}
+        <a href="{{ item.href }}"
+           class="nav-link {{ 'is-active' if item.active else '' }}"
+           {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+
+  {% if demo %}
+  <div class="border-b border-line bg-amber-50 text-amber-900 dark:border-night-line dark:bg-amber-950/40 dark:text-amber-200">
+    <div class="mx-auto max-w-5xl px-4 py-2 text-xs sm:px-6">
+      Modo demo ligado: os dados abaixo são fictícios. Seu banco real não foi tocado.
+    </div>
+  </div>
+  {% endif %}
+
+  <main id="conteudo">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mt-16 border-t border-line dark:border-night-line">
+    <div class="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-xs leading-5 text-muted sm:px-6 dark:text-night-muted">
+      <p>Dados de dicionário: <a class="underline underline-offset-2 hover:text-ink dark:hover:text-night-ink" href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noreferrer">JMdict</a>, EDRDG, licença CC BY-SA 4.0.</p>
+      <p>Ferramenta não oficial do WaniKani. Não afiliada ao Renshuu ou ao YouTube.</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

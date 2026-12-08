@@ -1,0 +1,71 @@
+# kotoba · estudo de japonês
+
+App local para medir o que você entende de um texto japonês, guardar o histórico e (mais adiante) descobrir material no seu nível. Windows, uso pessoal, custo zero.
+
+**Etapa atual: 1 (MVP visual + medidor).** PRD em `PRD.md`.
+
+## Rodar
+
+No PowerShell, na pasta do projeto:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+Dicionário (uma vez): coloque `JMdict_e.gz` em `data\` e rode
+
+```powershell
+.venv\Scripts\python -m app.dictionary
+```
+
+Depois:
+
+```powershell
+.venv\Scripts\python -m uvicorn app.asgi:app --reload
+```
+
+Abra http://127.0.0.1:8000. A primeira carga do dicionário pode demorar; as seguintes usam `data\dictionary.db`.
+
+## Testar
+
+```powershell
+.venv\Scripts\python -m pytest
+```
+
+## Segredos
+
+O `.env` real fica **fora** da pasta do projeto, em `C:\Users\markr\.config\japanese-study\.env`. Nunca crie um `.env` aqui, nunca cole token no chat e nunca commite segredo. O `.env.example` só tem os nomes das variáveis. Antes de abrir o projeto com um modelo de privacidade incerta, confirme que não existe `.env` nesta pasta.
+
+## Dados e backup
+
+- Banco real: `data\app.db` (SQLite).
+- Modo demo: `data\demo.db`, separado; nunca toca no real.
+- Dicionário estático: `data\dictionary.db`.
+- Backup: com o app parado, copie `data\app.db` para outro lugar. Restaurar = devolver o arquivo com o app parado.
+
+## Estrutura
+
+```
+app/            FastAPI, templates Jinja2/HTMX, CSS
+tests/          pytest (motor, rotas, conhecimento)
+data/           base_words.json, bancos SQLite (não versionar)
+etapa0/         scripts e dados da Etapa 0 (não fazem parte do app)
+PRD.md          fonte da verdade do produto
+PRODUCT.md      contexto do produto (impeccable)
+DESIGN.md       tokens e regras de UI
+```
+
+## O que a Etapa 1 entrega
+
+- 4 telas com navegação, tema claro/escuro e estados vazios.
+- Analisar: tokenização Sudachi, cobertura por ocorrência, palavras novas com leitura/gloss, marcar "já sei"/"ignorar" com recálculo imediato, histórico.
+- Lista manual e ignoradas em Configurações; modo demo; testes.
+
+## O que ainda não existe
+
+WaniKani, Renshuu, descoberta por RSS, gráficos de progresso, busca no YouTube e ranking. Cada um entra na sua etapa do PRD.
+
+## Licenças
+
+Dados de dicionário: [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), EDRDG, CC BY-SA 4.0. Tokenização: SudachiPy + SudachiDict Core, Apache-2.0. Ferramenta não oficial do WaniKani; não afiliada ao Renshuu ou ao YouTube.

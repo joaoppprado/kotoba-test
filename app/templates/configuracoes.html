@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Configurações{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+  <h1 class="text-3xl font-semibold tracking-tight">Configurações</h1>
+  <p class="mt-2 max-w-prose text-[15px] leading-6 text-muted dark:text-night-muted">
+    Tudo é local. Tokens de API ficam em um arquivo <code class="rounded bg-stone-100 px-1 py-0.5 text-[13px] dark:bg-night-line">.env</code>
+    fora da pasta do projeto; esta tela nunca mostra o valor.
+  </p>
+
+  <div class="mt-8 divide-y divide-line border-t border-line dark:divide-night-line dark:border-night-line">
+    <section class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <div>
+        <h2 class="font-medium">Aparência</h2>
+        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">Tema salvo neste navegador.</p>
+      </div>
+      <div>
+        <form method="post" action="/configuracoes/tema" class="inline-flex rounded-lg border border-line p-1 dark:border-night-line">
+          <button type="submit" name="tema" value="light" class="seg {{ 'seg-active' if theme != 'dark' else '' }}">Claro</button>
+          <button type="submit" name="tema" value="dark" class="seg {{ 'seg-active' if theme == 'dark' else '' }}">Escuro</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <div>
+        <h2 class="font-medium">Faixa-alvo</h2>
+        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">Intervalo de cobertura considerado ideal. Padrão 88–96%.</p>
+      </div>
+      <div>
+        {% if request.query_params.get('erro') == 'faixa' %}
+        <p class="mb-3 text-sm text-accent">Use mínimo e máximo entre 0 e 100, com mínimo menor que o máximo.</p>
+        {% endif %}
+        <form method="post" action="/configuracoes/faixa" class="flex flex-wrap items-end gap-3">
+          <label class="text-sm">mínimo
+            <input type="number" name="band_min" min="0" max="100" step="1" value="{{ band_min }}" class="field mt-1 w-24 tabular-nums">
+          </label>
+          <label class="text-sm">máximo
+            <input type="number" name="band_max" min="0" max="100" step="1" value="{{ band_max }}" class="field mt-1 w-24 tabular-nums">
+          </label>
+          <button type="submit" class="btn btn-quiet">Salvar faixa</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <div>
+        <h2 class="font-medium">Modo demo</h2>
+        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">Dados fictícios em um banco separado.</p>
+      </div>
+      <div>
+        <p class="text-sm leading-6 text-muted dark:text-night-muted">
+          {% if demo %}O modo demo está ligado: o que aparece nas telas é fictício. Seu banco real está intacto.{% else %}Ligue para explorar as telas com análises de exemplo, sem sujar seus dados.{% endif %}
+        </p>
+        <form method="post" action="/configuracoes/demo" class="mt-3">
+          <button type="submit" class="btn btn-quiet">{{ 'Desligar modo demo' if demo else 'Ligar modo demo' }}</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <div>
+        <h2 class="font-medium">Conhecimento</h2>
+        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">O que o medidor considera que você já sabe.</p>
+      </div>
+      <div class="space-y-8">
+        <div>
+          <h3 class="text-sm font-medium">Lista manual</h3>
+          <form method="post" action="/configuracoes/conhecidas" class="mt-2 flex flex-wrap gap-2">
+            <input name="palavra" required placeholder="ex.: 日本語" class="field max-w-xs font-jp" autocomplete="off">
+            <button type="submit" class="btn btn-primary">Adicionar</button>
+          </form>
+          {% if known %}
+          <ul class="mt-3 divide-y divide-line border-y border-line text-sm dark:divide-night-line dark:border-night-line">
+            {% for k in known %}
+            <li class="flex items-center justify-between gap-4 py-2.5">
+              <span class="min-w-0">
+                <span class="font-jp">{{ k.display }}</span>
+                {% if k.reading %}<span class="ml-2 font-jp text-xs text-muted dark:text-night-muted">{{ k.reading }}</span>{% endif %}
+              </span>
+              <form method="post" action="/configuracoes/conhecidas/remover">
+                <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
+                <button type="submit" class="text-xs text-muted underline underline-offset-4 hover:text-accent dark:text-night-muted">remover</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="mt-3 text-sm text-muted dark:text-night-muted">Nenhuma palavra manual ainda.</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <h3 class="text-sm font-medium">Ignoradas</h3>
+          {% if ignored %}
+          <ul class="mt-2 divide-y divide-line border-y border-line text-sm dark:divide-night-line dark:border-night-line">
+            {% for k in ignored %}
+            <li class="flex items-center justify-between gap-4 py-2.5">
+              <span class="font-jp">{{ k.display }}</span>
+              <form method="post" action="/configuracoes/ignoradas/remover">
+                <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
+                <button type="submit" class="text-xs text-muted underline underline-offset-4 hover:text-accent dark:text-night-muted">desfazer</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="mt-2 text-sm text-muted dark:text-night-muted">Nada ignorado.</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <h3 class="text-sm font-medium">Importar lista</h3>
+          <p class="mt-1 text-sm text-muted dark:text-night-muted">Uma palavra por linha (também aceita vírgula).</p>
+          <form method="post" action="/configuracoes/importar" class="mt-2">
+            <textarea name="linhas" rows="3" class="field font-jp" placeholder="日本語&#10;学生&#10;猫"></textarea>
+            <button type="submit" class="btn btn-quiet mt-2">Importar</button>
+          </form>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-medium">Lista base</h3>
+          <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">
+            {{ base_count }} termos (partículas, auxiliares e palavras muito comuns), versão v0 gerada do JMdict.
+            Somente leitura: é o piso de conhecimento que não depende de nenhuma API.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <div>
+        <h2 class="font-medium">Sobre</h2>
+        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">Versão 0.1 · Etapa 1.</p>
+      </div>
+      <div class="space-y-3 text-sm leading-6 text-muted dark:text-night-muted">
+        <p>
+          Dicionário:
+          {% if dictionary_ready %}
+          <span class="text-emerald-700 dark:text-emerald-400">JMdict instalado</span>.
+          {% else %}
+          <span class="text-accent">não instalado</span> (o app funciona com "sem definição"; veja o README para importar).
+          {% endif %}
+        </p>
+        <p>Dados de dicionário: JMdict, EDRDG, CC BY-SA 4.0. Tokenização: SudachiPy + SudachiDict Core, Apache-2.0.</p>
+        <p>Ferramenta não oficial do WaniKani. Não afiliada ao Renshuu ou ao YouTube.</p>
+        <p><a href="/?intro=1" class="underline underline-offset-4 hover:text-ink dark:hover:text-night-ink">Ver a introdução de novo</a></p>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
