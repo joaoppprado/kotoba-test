@@ -2,60 +2,98 @@
 {% block title %}Hoje{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
-  <p class="text-sm text-muted dark:text-night-muted">{{ today }}</p>
-  <h1 class="mt-1 text-3xl font-semibold tracking-tight">Hoje</h1>
-  <p class="mt-2 max-w-prose text-[15px] leading-6 text-muted dark:text-night-muted">
-    Seu dia de estudo em um lugar só. Por enquanto, o medidor é o que está pronto;
-    revisões, meta e gráficos chegam na Etapa 4.
-  </p>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm text-muted dark:text-night-muted">{{ today }}</p>
+      <h1 class="mt-1 text-3xl font-semibold tracking-tight">Hoje</h1>
+    </div>
+    <p class="max-w-sm text-sm leading-6 text-muted dark:text-night-muted">
+      O que fazer hoje e o que você já construiu. Sem pressa.
+    </p>
+  </div>
 
-  <div class="mt-8 grid gap-10 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-    {% if stats.analyses == 0 or intro %}
-    <section aria-labelledby="comece">
-      <h2 id="comece" class="text-sm font-medium text-muted dark:text-night-muted">Comece por aqui</h2>
-      <ol class="mt-3 divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
-        <li class="flex items-start gap-4 py-4">
-          <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line text-xs tabular-nums dark:border-night-line">1</span>
-          <div class="min-w-0 flex-1">
-            <a href="/analisar" class="font-medium underline-offset-4 hover:underline">Analise um texto ou uma legenda</a>
-            <p class="mt-0.5 text-sm text-muted dark:text-night-muted">Cole japonês e veja a cobertura, as palavras novas e a leitura de cada uma.</p>
-          </div>
-          <span class="mt-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">pronto</span>
-        </li>
-        <li class="flex items-start gap-4 py-4">
-          <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line text-xs tabular-nums dark:border-night-line">2</span>
-          <div class="min-w-0 flex-1">
-            <p class="font-medium text-muted dark:text-night-muted">Conecte suas fontes</p>
-            <p class="mt-0.5 text-sm text-muted dark:text-night-muted">WaniKani e Renshuu entram nas Etapas 2 e 5.</p>
-          </div>
-          <span class="mt-0.5 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-night-line dark:text-night-muted">em breve</span>
-        </li>
-        <li class="flex items-start gap-4 py-4">
-          <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line text-xs tabular-nums dark:border-night-line">3</span>
-          <div class="min-w-0 flex-1">
-            <p class="font-medium text-muted dark:text-night-muted">Acompanhe o progresso</p>
-            <p class="mt-0.5 text-sm text-muted dark:text-night-muted">Tempo, vocabulário e cobertura dos materiais consumidos.</p>
-          </div>
-          <span class="mt-0.5 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:bg-night-line dark:text-night-muted">em breve</span>
-        </li>
-      </ol>
-    </section>
-    {% else %}
-    <section aria-labelledby="continue">
-      <h2 id="continue" class="text-sm font-medium text-muted dark:text-night-muted">Continue</h2>
-      <p class="mt-3 max-w-prose text-[15px] leading-6">
-        Você já tem {{ stats.analyses }} análise{{ 's' if stats.analyses != 1 else '' }} salva{{ 's' if stats.analyses != 1 else '' }}.
-        O próximo passo é colar outro texto ou revisar o histórico.
-      </p>
-      <div class="mt-4 flex flex-wrap gap-2">
-        <a href="/analisar" class="btn btn-primary">Analisar outro texto</a>
-        <a href="/configuracoes" class="btn btn-quiet">Configurações</a>
-      </div>
-    </section>
-    {% endif %}
+  {% if onboarding %}
+  <section class="mt-8 rounded-xl border border-line bg-surface p-5 dark:border-night-line dark:bg-night-surface" aria-labelledby="comece">
+    <h2 id="comece" class="text-sm font-medium">Comece por aqui</h2>
+    <ol class="mt-3 grid gap-4 text-sm sm:grid-cols-3">
+      <li>
+        <a href="/analisar" class="font-medium underline underline-offset-4">1. Analisar um texto</a>
+        <p class="mt-1 text-muted dark:text-night-muted">Cole japonês e veja a cobertura.</p>
+      </li>
+      <li>
+        <a href="/descobrir" class="font-medium underline underline-offset-4">2. Descobrir material</a>
+        <p class="mt-1 text-muted dark:text-night-muted">Adicione fontes ou cole uma URL.</p>
+      </li>
+      <li>
+        <a href="/configuracoes" class="font-medium underline underline-offset-4">3. Conectar fontes</a>
+        <p class="mt-1 text-muted dark:text-night-muted">WaniKani agora; Renshuu na Etapa 5.</p>
+      </li>
+    </ol>
+  </section>
+  {% endif %}
 
-    <aside aria-labelledby="no-banco">
-      <section aria-labelledby="wk" class="mb-8 rounded-xl border border-line bg-surface p-4 dark:border-night-line dark:bg-night-surface">
+  {% if erro == 'registro' %}
+  <p class="mt-4 text-sm text-accent">Registro inválido: use 1–600 minutos e uma data dos últimos 30 dias.</p>
+  {% endif %}
+
+  <div class="mt-8 grid gap-8 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <section id="registro" aria-labelledby="registro-titulo">
+      <h2 id="registro-titulo" class="text-sm font-medium text-muted dark:text-night-muted">Registrar estudo</h2>
+      <form method="post" action="/hoje/registrar" class="mt-3 rounded-xl border border-line bg-surface p-4 dark:border-night-line dark:bg-night-surface">
+        <div class="flex flex-wrap items-end gap-2">
+          <label class="flex flex-col gap-1 text-sm">o que
+            <select name="categoria" class="field py-1.5">
+              {% for key, label in categorias %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-sm">minutos
+            <input name="minutos" type="number" min="1" max="600" required class="field w-24 py-1.5 tabular-nums" placeholder="20">
+          </label>
+          <label class="flex flex-col gap-1 text-sm">dia
+            <input name="dia" type="date" value="{{ hoje_iso }}" min="{{ min_date }}" max="{{ hoje_iso }}" class="field py-1.5">
+          </label>
+          <label class="flex min-w-[10rem] flex-1 flex-col gap-1 text-sm">nota (opcional)
+            <input name="nota" class="field py-1.5" placeholder="ex.: episódio 3 do podcast">
+          </label>
+          <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+      </form>
+
+      <h3 class="mt-6 text-sm font-medium">Hoje</h3>
+      {% if logs %}
+      <ul class="mt-2 divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
+        {% for log in logs %}
+        <li class="flex items-center justify-between gap-4 py-2.5 text-sm">
+          <span class="min-w-0">
+            <span class="font-medium">{{ categoria_label.get(log.category, log.category) }}</span>
+            <span class="tabular-nums text-muted dark:text-night-muted">· {{ log.minutes }} min</span>
+            {% if log.note %}<span class="block truncate text-xs text-muted dark:text-night-muted">{{ log.note }}</span>{% endif %}
+          </span>
+          <form method="post" action="/hoje/registrar/{{ log.id }}/excluir">
+            <button type="submit" class="text-xs text-muted underline underline-offset-4 hover:text-accent dark:text-night-muted">excluir</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-2 text-sm text-muted dark:text-night-muted">Nada registrado hoje.</p>
+      {% endif %}
+    </section>
+
+    <aside class="space-y-4">
+      <section class="rounded-xl border border-line bg-surface p-4 dark:border-night-line dark:bg-night-surface" aria-labelledby="meta-titulo">
+        <h2 id="meta-titulo" class="text-sm font-medium">Meta da semana</h2>
+        {% set pct = (semana_minutos / meta * 100) if meta else 0 %}
+        <p class="mt-2 text-2xl font-semibold tabular-nums leading-none">{{ semana_minutos }}<span class="text-sm font-normal text-muted dark:text-night-muted"> / {{ meta }} min</span></p>
+        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-night-line">
+          <div class="h-full bg-ink dark:bg-night-ink" style="width: {{ 100 if pct > 100 else pct|round(0) }}%"></div>
+        </div>
+        <p class="mt-3 text-sm text-muted dark:text-night-muted">
+          {{ streak }} dia{{ 's' if streak != 1 else '' }} seguido{{ 's' if streak != 1 else '' }} · sem pressão
+        </p>
+      </section>
+
+      <section class="rounded-xl border border-line bg-surface p-4 dark:border-night-line dark:bg-night-surface" aria-labelledby="wk">
         <div class="flex items-center justify-between gap-3">
           <h2 id="wk" class="text-sm font-medium">WaniKani</h2>
           <span class="chip chip-{{ wanikani.tone }}">{{ wanikani.label }}</span>
@@ -90,30 +128,186 @@
           <a href="/configuracoes" class="underline underline-offset-4 hover:text-ink dark:hover:text-night-ink">{% if wanikani.state == 'sem_token' %}configurar{% else %}sincronizar{% endif %}</a>
         </div>
       </section>
-
-      <h2 id="no-banco" class="text-sm font-medium text-muted dark:text-night-muted">Neste banco</h2>
-      <dl class="mt-3 space-y-3 text-sm">
-        <div class="flex items-baseline justify-between gap-4 border-b border-line pb-2 dark:border-night-line">
-          <dt class="text-muted dark:text-night-muted">Análises salvas</dt>
-          <dd class="font-medium tabular-nums">{{ stats.analyses }}</dd>
-        </div>
-        <div class="flex items-baseline justify-between gap-4 border-b border-line pb-2 dark:border-night-line">
-          <dt class="text-muted dark:text-night-muted">Palavras conhecidas (manual)</dt>
-          <dd class="font-medium tabular-nums">{{ stats.known }}</dd>
-        </div>
-        <div class="flex items-baseline justify-between gap-4 border-b border-line pb-2 dark:border-night-line">
-          <dt class="text-muted dark:text-night-muted">Palavras ignoradas</dt>
-          <dd class="font-medium tabular-nums">{{ stats.ignored }}</dd>
-        </div>
-        <div class="flex items-baseline justify-between gap-4">
-          <dt class="text-muted dark:text-night-muted">Lista base embutida</dt>
-          <dd class="font-medium tabular-nums">{{ stats.base }}</dd>
-        </div>
-      </dl>
-      <p class="mt-5 text-xs leading-5 text-muted dark:text-night-muted">
-        Tudo fica no seu computador, em um arquivo SQLite. Tokens ficam fora da pasta do projeto.
-      </p>
     </aside>
   </div>
+
+  <section class="mt-12" aria-labelledby="progresso">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 id="progresso" class="text-sm font-medium text-muted dark:text-night-muted">Progresso</h2>
+      <span class="text-xs text-muted dark:text-night-muted">desde o início</span>
+    </div>
+
+    <dl class="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line text-sm dark:border-night-line dark:bg-night-line sm:grid-cols-4">
+      <div class="bg-surface p-4 dark:bg-night-surface">
+        <dt class="text-xs text-muted dark:text-night-muted">palavras conhecidas</dt>
+        <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ resumo.known }}</dd>
+      </div>
+      <div class="bg-surface p-4 dark:bg-night-surface">
+        <dt class="text-xs text-muted dark:text-night-muted">materiais consumidos</dt>
+        <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ resumo.consumed }}</dd>
+      </div>
+      <div class="bg-surface p-4 dark:bg-night-surface">
+        <dt class="text-xs text-muted dark:text-night-muted">cobertura média</dt>
+        <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ resumo.avg_coverage if resumo.avg_coverage is not none else 'n/d' }}{% if resumo.avg_coverage is not none %}<span class="text-sm font-normal">%</span>{% endif %}</dd>
+      </div>
+      <div class="bg-surface p-4 dark:bg-night-surface">
+        <dt class="text-xs text-muted dark:text-night-muted">minutos (4 semanas)</dt>
+        <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ resumo.minutes_4w }}</dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-3">
+      <figure class="rounded-xl border border-line bg-surface p-4 dark:border-night-line dark:bg-night-surface">
+        <figcaption class="flex items-baseline justify-between gap-2">
+          <h3 class="text-sm font-medium">Tempo por semana</h3>
+          <span class="text-[11px] text-muted dark:text-night-muted">12 semanas</span>
+        </figcaption>
+        {% if charts.tempo|sum(attribute='value') %}
+        <div class="mt-3 h-40"><canvas id="chart-tempo" aria-label="Minutos de estudo por semana"></canvas></div>
+        {% else %}
+        <p class="mt-6 text-sm text-muted dark:text-night-muted">Sem dados ainda. Registre alguns minutos.</p>
+        {% endif %}
+      </figure>
+
+      <figure class="rounded-xl border border-line bg-surface p-4 dark:border-night-line dark:bg-night-surface">
+        <figcaption class="flex items-baseline justify-between gap-2">
+          <h3 class="text-sm font-medium">Vocabulário conhecido</h3>
+          <span class="text-[11px] text-muted dark:text-night-muted">ao longo do tempo</span>
+        </figcaption>
+        {% if charts.vocab %}
+        <div class="mt-3 h-40"><canvas id="chart-vocab" aria-label="Palavras conhecidas ao longo do tempo"></canvas></div>
+        {% else %}
+        <p class="mt-6 text-sm text-muted dark:text-night-muted">Marque palavras como “já sei” para começar.</p>
+        {% endif %}
+      </figure>
+
+      <figure class="rounded-xl border border-line bg-surface p-4 dark:border-night-line dark:bg-night-surface">
+        <figcaption class="flex items-baseline justify-between gap-2">
+          <h3 class="text-sm font-medium">Cobertura consumida</h3>
+          <span class="text-[11px] text-muted dark:text-night-muted">média por semana</span>
+        </figcaption>
+        {% if charts.cobertura %}
+        <div class="mt-3 h-40"><canvas id="chart-cobertura" aria-label="Cobertura média dos materiais consumidos por semana"></canvas></div>
+        {% else %}
+        <p class="mt-6 text-sm text-muted dark:text-night-muted">Marque um material como assistido no Descobrir.</p>
+        {% endif %}
+      </figure>
+    </div>
+  </section>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const charts = {
+    tempo: {{ charts.tempo|tojson }},
+    vocab: {{ charts.vocab|tojson }},
+    cobertura: {{ charts.cobertura|tojson }}
+  };
+  const canvases = document.querySelectorAll("canvas");
+  if (!window.Chart) {
+    canvases.forEach((canvas) => {
+      const note = document.createElement("p");
+      note.className = "mt-6 text-sm text-muted dark:text-night-muted";
+      note.textContent = "Os gráficos precisam de internet para carregar.";
+      canvas.replaceWith(note);
+    });
+    return;
+  }
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const ink = css("--ink");
+  const muted = css("--muted");
+  const line = css("--line");
+  const known = css("--known");
+  const accent = css("--accent");
+  const alpha = (hex, a) => {
+    const parts = hex.replace("#", "").match(/.{2}/g);
+    if (!parts || parts.length < 3) return hex;
+    return `rgba(${parseInt(parts[0], 16)},${parseInt(parts[1], 16)},${parseInt(parts[2], 16)},${a})`;
+  };
+  Chart.defaults.color = muted;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 11;
+
+  const options = (beginAtZero = true) => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: { legend: { display: false }, tooltip: { displayColors: false } },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }
+      },
+      y: {
+        beginAtZero,
+        grid: { color: alpha(line, 0.7), drawTicks: false },
+        border: { display: false },
+        ticks: { precision: 0, maxTicksLimit: 4 }
+      }
+    }
+  });
+
+  const tempo = document.getElementById("chart-tempo");
+  if (tempo) {
+    new Chart(tempo, {
+      type: "bar",
+      data: {
+        labels: charts.tempo.map((d) => d.label),
+        datasets: [{
+          data: charts.tempo.map((d) => d.value),
+          backgroundColor: alpha(known, 0.55),
+          hoverBackgroundColor: known,
+          borderRadius: 3,
+          maxBarThickness: 18
+        }]
+      },
+      options: options()
+    });
+  }
+
+  const vocab = document.getElementById("chart-vocab");
+  if (vocab) {
+    new Chart(vocab, {
+      type: "line",
+      data: {
+        labels: charts.vocab.map((d) => d.label),
+        datasets: [{
+          data: charts.vocab.map((d) => d.value),
+          borderColor: accent,
+          backgroundColor: alpha(accent, 0.12),
+          fill: true,
+          tension: 0.25,
+          pointRadius: 0,
+          borderWidth: 2
+        }]
+      },
+      options: options(false)
+    });
+  }
+
+  const cobertura = document.getElementById("chart-cobertura");
+  if (cobertura) {
+    new Chart(cobertura, {
+      type: "line",
+      data: {
+        labels: charts.cobertura.map((d) => d.label),
+        datasets: [{
+          data: charts.cobertura.map((d) => d.value),
+          borderColor: ink,
+          backgroundColor: alpha(ink, 0.10),
+          fill: true,
+          tension: 0.25,
+          pointRadius: 0,
+          borderWidth: 2
+        }]
+      },
+      options: options(false)
+    });
+  }
+})();
+</script>
 {% endblock %}

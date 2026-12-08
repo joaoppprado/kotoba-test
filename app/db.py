@@ -143,6 +143,18 @@ CREATE TABLE IF NOT EXISTS jobs (
     finished_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS study_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL,
+    category TEXT NOT NULL,
+    minutes INTEGER NOT NULL CHECK (minutes >= 0),
+    note TEXT,
+    origin TEXT NOT NULL DEFAULT 'manual',
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_study_logs_date ON study_logs(date);
+
 CREATE INDEX IF NOT EXISTS idx_materials_source ON materials(source_id);
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 """

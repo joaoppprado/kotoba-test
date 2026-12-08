@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from datetime import date
 
 import httpx
 
@@ -377,3 +378,58 @@ def test_marking_word_known_propagates_to_other_materials(client, app):
     conn.close()
     assert after > before
     assert stale == 0
+
+
+def test_hoje_registrar_e_excluir(client, app):
+    today = date.today().isoformat()
+    response = client.post(
+        "/hoje/registrar",
+        data={"categoria": "reading", "minutos": 20, "dia": today, "nota": "artigo"},
+        follow_redirects=True,
+    )
+    assert "20 min" in response.text
+    assert "artigo" in response.text
+    log_id = sqlite3.connect(app.state.paths.real_db).execute("SELECT id FROM study_logs").fetchone()[0]
+    client.post(f"/hoje/registrar/{log_id}/excluir")
+    assert "Nada registrado hoje" in client.get("/").text
+
+
+def test_hoje_registro_invalido(client):
+    response = client.post(
+        "/hoje/registrar",
+        data={"categoria": "reading", "minutos": 0, "dia": date.today().isoformat()},
+        follow_redirects=True,
+    )
+    assert "Registro inválido" in response.text
+
+
+def test_meta_semanal_setting(client):
+    client.post("/configuracoes/meta", data={"minutos": 200})
+    assert "/ 200 min" in client.get("/").text
+
+
+def test_hoje_estados_vazios(client):
+    page = client.get("/").text
+    assert "Sem dados ainda" in page
+    assert "Marque palavras como" in page
+    assert "Marque um material como assistido" in page
+
+
+def test_hoje_graficos_com_dados(client, app):
+    today = date.today().isoformat()
+    client.post("/hoje/registrar", data={"categoria": "reading", "minutos": 15, "dia": today})
+    conn = sqlite3.connect(app.state.paths.real_db)
+    conn.execute(
+        "INSERT INTO knowledge_events (lemma_norm, status, origin, created_at) "
+        "VALUES ('猫', 'known', 'manual', ?)",
+        (today + "T10:00:00+00:00",),
+    )
+    conn.execute(
+        "INSERT INTO materials (kind, url, title, watched, consumed_at, consumed_coverage, created_at, updated_at) "
+        "VALUES ('video', 'u', 'm', 1, ?, 80, 'x', 'x')",
+        (today + "T10:00:00+00:00",),
+    )
+    conn.commit()
+    page = client.get("/").text
+    for chart in ("tempo", "vocab", "cobertura"):
+        assert f'id="chart-{chart}"' in page

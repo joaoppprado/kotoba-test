@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import httpx
@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sudachipy import dictionary as sudachi_dictionary
 
-from . import config, db, discovery, service
+from . import config, db, discovery, progress, service
 from .analyze import analyze_text
 from .dictionary import Lookup, NullDictionary, open_dictionary
 from .jobs import run_jobs
@@ -124,18 +124,56 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
 
     @app.get("/", response_class=HTMLResponse)
     def hoje(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
-        stats = {
-            "analyses": conn.execute("SELECT COUNT(*) AS n FROM analyses").fetchone()["n"],
-            "known": service.knowledge_count(conn, "known"),
-            "ignored": service.knowledge_count(conn, "ignored"),
-            "base": len(request.app.state.base_terms),
-        }
+        today = date.today()
+        meta = int(db.get_setting(request.app.state.real_conn, "weekly_goal", "150") or 150)
+        logs = progress.logs_for(conn, today)
+        analyses = conn.execute("SELECT COUNT(*) AS n FROM analyses").fetchone()["n"]
         return templates.TemplateResponse(
             request=request, name="hoje.html",
-            context=base_ctx(request, "hoje", stats=stats,
-                             intro=request.query_params.get("intro") == "1",
-                             wanikani=WaniKaniStatus.from_db(conn, wk(request).configured)),
+            context=base_ctx(
+                request, "hoje",
+                meta=meta,
+                semana_minutos=progress.week_minutes(conn, today),
+                streak=progress.streak(conn, today),
+                resumo=progress.summary(conn, request.app.state.base_terms),
+                logs=logs,
+                categorias=progress.CATEGORIES,
+                categoria_label=dict(progress.CATEGORIES),
+                charts={
+                    "tempo": progress.weekly_minutes(conn, 12, today),
+                    "vocab": progress.vocab_timeline(conn, request.app.state.base_terms),
+                    "cobertura": progress.coverage_weeks(conn),
+                },
+                onboarding=(analyses == 0 and not logs) or request.query_params.get("intro") == "1",
+                hoje_iso=today.isoformat(),
+                min_date=(today - timedelta(days=30)).isoformat(),
+                erro=request.query_params.get("erro"),
+                wanikani=WaniKaniStatus.from_db(conn, wk(request).configured),
+            ),
         )
+
+    @app.post("/hoje/registrar")
+    def hoje_registrar(
+        categoria: str = Form("reading"), minutos: int = Form(...), nota: str = Form(""),
+        dia: str = Form(""), conn: sqlite3.Connection = Depends(get_conn),
+    ):
+        valid = {key for key, _ in progress.CATEGORIES}
+        try:
+            day = date.fromisoformat(dia) if dia else date.today()
+        except ValueError:
+            return RedirectResponse("/?erro=registro#registro", status_code=303)
+        if (
+            categoria not in valid or not 1 <= minutos <= 600
+            or day > date.today() or day < date.today() - timedelta(days=30)
+        ):
+            return RedirectResponse("/?erro=registro#registro", status_code=303)
+        progress.add_log(conn, day, categoria, minutos, nota)
+        return RedirectResponse("/#registro", status_code=303)
+
+    @app.post("/hoje/registrar/{log_id}/excluir")
+    def hoje_excluir(log_id: int, conn: sqlite3.Connection = Depends(get_conn)):
+        progress.delete_log(conn, log_id)
+        return RedirectResponse("/#registro", status_code=303)
 
     @app.get("/descobrir", response_class=HTMLResponse)
     def descobrir(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
@@ -284,6 +322,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
                 dictionary_ready=not isinstance(request.app.state.lookup, NullDictionary),
                 band_min=db.get_setting(request.app.state.real_conn, "band_min", "88"),
                 band_max=db.get_setting(request.app.state.real_conn, "band_max", "96"),
+                weekly_goal=db.get_setting(request.app.state.real_conn, "weekly_goal", "150"),
                 wanikani=WaniKaniStatus.from_db(conn, wk(request).configured),
                 wanikani_guru=conn.execute(
                     "SELECT COUNT(*) AS n FROM word_knowledge WHERE origin='wanikani' AND status='known'"
@@ -300,6 +339,13 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             return RedirectResponse("/configuracoes?erro=faixa", status_code=303)
         db.set_setting(request.app.state.real_conn, "band_min", f"{band_min:g}")
         db.set_setting(request.app.state.real_conn, "band_max", f"{band_max:g}")
+        return RedirectResponse("/configuracoes", status_code=303)
+
+    @app.post("/configuracoes/meta")
+    def mudar_meta(request: Request, minutos: int = Form(...)):
+        if not 0 <= minutos <= 10080:
+            return RedirectResponse("/configuracoes?erro=meta", status_code=303)
+        db.set_setting(request.app.state.real_conn, "weekly_goal", str(minutos))
         return RedirectResponse("/configuracoes", status_code=303)
 
     @app.post("/configuracoes/tema")
@@ -384,6 +430,13 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
 
     @app.post("/configuracoes/wanikani/desconectar")
     def wanikani_desconectar(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        now = db.now_iso()
+        for row in conn.execute("SELECT lemma_norm FROM word_knowledge WHERE origin = 'wanikani'").fetchall():
+            conn.execute(
+                "INSERT INTO knowledge_events (lemma_norm, status, origin, created_at) "
+                "VALUES (?, 'removed', 'wanikani', ?)",
+                (row["lemma_norm"], now),
+            )
         conn.execute("DELETE FROM word_knowledge WHERE origin = 'wanikani'")
         conn.commit()
         db.set_setting(conn, "wanikani_enabled", "0")

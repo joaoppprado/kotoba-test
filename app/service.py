@@ -176,6 +176,10 @@ def knowledge_count(conn: sqlite3.Connection, status: str) -> int:
 def seed_demo(
     conn: sqlite3.Connection, base_terms: set[str], tokenizer, lookup: Lookup
 ) -> None:
+    from datetime import date, timedelta
+
+    from . import discovery
+
     row = conn.execute("SELECT COUNT(*) AS n FROM analyses").fetchone()
     if row["n"]:
         return
@@ -195,10 +199,34 @@ def seed_demo(
     )
     conn.commit()
     knowledge = Knowledge.from_db(conn, base_terms)
-    for text in (
+    texts = [
         "私は毎日日本語を勉強します。",
         "昨日、友だちと渋谷に行って、映画を見た。めっちゃ楽しかった！",
         "「ねえ、見て！あの猫、めっちゃかわいい！」",
-    ):
+    ]
+    for text in texts:
         result = analyze_text(text, tokenizer, lookup, knowledge)
         save_analysis(conn, result)
+
+    today = date.today()
+    for days, minutes, category in (
+        (0, 25, "reading"), (1, 40, "listening"), (3, 20, "grammar"),
+        (9, 30, "video"), (16, 15, "reading"),
+    ):
+        conn.execute(
+            "INSERT INTO study_logs (date, category, minutes, note, origin, created_at) "
+            "VALUES (?, ?, ?, 'demo', 'manual', ?)",
+            ((today - timedelta(days=days)).isoformat(), category, minutes, _now()),
+        )
+    conn.commit()
+
+    demo_material = discovery.upsert_material(
+        conn, None, "text",
+        {
+            "url": "urn:demo:podcast", "external_id": None, "title": "Podcast de exemplo",
+            "author": "demo", "thumbnail": None, "published_at": None, "text": texts[1],
+        },
+    )
+    result = analyze_text(texts[1], tokenizer, lookup, knowledge)
+    save_analysis(conn, result, demo_material)
+    discovery.mark_watched(conn, demo_material, True)

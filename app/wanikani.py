@@ -189,17 +189,41 @@ class WaniKaniClient:
                 "VALUES (?, ?, ?, ?)",
                 (now_iso(), reviews, lessons, next_review),
             )
-            conn.execute("DELETE FROM word_knowledge WHERE origin = 'wanikani'")
-            rows = conn.execute(
-                "SELECT s.characters FROM wanikani_assignments_cache a "
-                "JOIN wanikani_subjects_cache s ON s.subject_id = a.subject_id "
-                "WHERE a.srs_stage >= 5 AND s.characters IS NOT NULL"
-            ).fetchall()
-            for row in rows:
-                conn.execute(
+            target = {
+                row["characters"]
+                for row in conn.execute(
+                    "SELECT s.characters FROM wanikani_assignments_cache a "
+                    "JOIN wanikani_subjects_cache s ON s.subject_id = a.subject_id "
+                    "WHERE a.srs_stage >= 5 AND s.characters IS NOT NULL"
+                )
+            }
+            existing = {
+                row["lemma_norm"]
+                for row in conn.execute(
+                    "SELECT lemma_norm FROM word_knowledge WHERE origin = 'wanikani'"
+                )
+            }
+            now = now_iso()
+            for word in sorted(target - existing):
+                cur = conn.execute(
                     "INSERT INTO word_knowledge (lemma_norm, display, reading, status, origin, created_at, updated_at) "
                     "VALUES (?, ?, NULL, 'known', 'wanikani', ?, ?) ON CONFLICT(lemma_norm) DO NOTHING",
-                    (row["characters"], row["characters"], now_iso(), now_iso()),
+                    (word, word, now, now),
+                )
+                if cur.rowcount:
+                    conn.execute(
+                        "INSERT INTO knowledge_events (lemma_norm, status, origin, created_at) "
+                        "VALUES (?, 'known', 'wanikani', ?)",
+                        (word, now),
+                    )
+            for word in sorted(existing - target):
+                conn.execute(
+                    "DELETE FROM word_knowledge WHERE lemma_norm = ? AND origin = 'wanikani'", (word,)
+                )
+                conn.execute(
+                    "INSERT INTO knowledge_events (lemma_norm, status, origin, created_at) "
+                    "VALUES (?, 'removed', 'wanikani', ?)",
+                    (word, now),
                 )
             _set_setting(conn, "wanikani_enabled", "1")
             _set_setting(conn, "wanikani_last_sync", now_iso())
@@ -214,7 +238,7 @@ class WaniKaniClient:
         return {
             "subjects": len(subjects),
             "assignments": len(assignments),
-            "guru_words": len(rows),
+            "guru_words": len(target),
             "reviews": reviews,
             "lessons": lessons,
         }

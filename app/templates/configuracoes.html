@@ -40,6 +40,15 @@
           </label>
           <button type="submit" class="btn btn-quiet">Salvar faixa</button>
         </form>
+        <form method="post" action="/configuracoes/meta" class="mt-5 flex flex-wrap items-end gap-3 border-t border-line pt-4 dark:border-night-line">
+          <label class="text-sm">meta semanal (minutos)
+            <input type="number" name="minutos" min="0" max="10080" step="5" value="{{ weekly_goal }}" class="field mt-1 w-24 tabular-nums">
+          </label>
+          <button type="submit" class="btn btn-quiet">Salvar meta</button>
+          {% if request.query_params.get('erro') == 'meta' %}
+          <span class="text-sm text-accent">Use um valor entre 0 e 10080.</span>
+          {% endif %}
+        </form>
       </div>
     </section>
 

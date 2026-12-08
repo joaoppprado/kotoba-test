@@ -94,6 +94,16 @@ def test_auth_error_keeps_cache(tmp_path):
     assert after == before
 
 
+def test_sync_records_knowledge_events_without_churn(tmp_path):
+    conn = make_db(tmp_path)
+    make_client(base_handler).sync(conn)
+    first = conn.execute("SELECT COUNT(*) FROM knowledge_events WHERE origin='wanikani'").fetchone()[0]
+    assert first == 2
+    make_client(base_handler).sync(conn)
+    second = conn.execute("SELECT COUNT(*) FROM knowledge_events WHERE origin='wanikani'").fetchone()[0]
+    assert second == first
+
+
 def test_rate_limit_retries(tmp_path):
     calls = {"n": 0}
 
