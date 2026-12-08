@@ -338,3 +338,42 @@ def test_progress_partial_refreshes_when_done(client, app):
     conn.commit()
     response = client.get("/descobrir/progresso")
     assert response.headers.get("HX-Refresh") == "true"
+
+
+def test_marking_word_known_propagates_to_other_materials(client, app):
+    from app import discovery
+
+    client.post("/descobrir/manual", data={"texto": T2, "titulo": "Mat A"})
+    client.post("/descobrir/manual", data={"texto": T2, "titulo": "Mat B"})
+    db_path = app.state.paths.real_db
+    conn = sqlite3.connect(db_path)
+    aid_a = conn.execute(
+        "SELECT id FROM analyses WHERE material_id=(SELECT id FROM materials WHERE title='Mat A')"
+    ).fetchone()[0]
+    bid = conn.execute("SELECT id FROM materials WHERE title='Mat B'").fetchone()[0]
+    before = conn.execute("SELECT coverage_pct FROM analyses WHERE material_id=?", (bid,)).fetchone()[0]
+    conn.close()
+
+    client.post(
+        f"/analisar/{aid_a}/palavra",
+        data={"lemma": "猫", "display": "猫", "action": "known", "voltar": "/descobrir"},
+    )
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    card = next(
+        c for c in discovery.feed(conn)["analyzed"] if c["material"]["id"] == bid
+    )
+    assert "猫" not in {w["lemma"] for w in card["words"]}
+    conn.close()
+
+    client.get(f"/materiais/{bid}")
+    conn = sqlite3.connect(db_path)
+    after = conn.execute("SELECT coverage_pct FROM analyses WHERE material_id=?", (bid,)).fetchone()[0]
+    stale = conn.execute(
+        "SELECT COUNT(*) FROM analysis_words WHERE analysis_id=(SELECT MAX(id) FROM analyses WHERE material_id=?) AND lemma='猫'",
+        (bid,),
+    ).fetchone()[0]
+    conn.close()
+    assert after > before
+    assert stale == 0

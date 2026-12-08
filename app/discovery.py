@@ -289,8 +289,11 @@ def latest_analysis(conn: sqlite3.Connection, material_id: int) -> sqlite3.Row |
 
 def top_words(conn: sqlite3.Connection, analysis_id: int, limit: int = 3) -> list[sqlite3.Row]:
     return conn.execute(
-        "SELECT lemma, display, reading, gloss, occurrences FROM analysis_words "
-        "WHERE analysis_id = ? AND state = 'unknown' ORDER BY occurrences DESC, lemma LIMIT ?",
+        "SELECT aw.lemma, aw.display, aw.reading, aw.gloss, aw.occurrences FROM analysis_words aw "
+        "WHERE aw.analysis_id = ? AND aw.state = 'unknown' "
+        "AND NOT EXISTS (SELECT 1 FROM word_knowledge wk "
+        "                WHERE wk.lemma_norm = aw.lemma AND wk.status IN ('known', 'ignored')) "
+        "ORDER BY aw.occurrences DESC, aw.lemma LIMIT ?",
         (analysis_id, limit),
     ).fetchall()
 
@@ -365,15 +368,20 @@ def material_detail(conn: sqlite3.Connection, material_id: int) -> dict | None:
         return None
     analysis = latest_analysis(conn, material_id)
     words = []
+    word_total = 0
     if analysis:
+        word_total = conn.execute(
+            "SELECT COUNT(*) FROM analysis_words WHERE analysis_id = ?", (analysis["id"],)
+        ).fetchone()[0]
         words = conn.execute(
-            "SELECT * FROM analysis_words WHERE analysis_id = ? ORDER BY occurrences DESC, lemma",
+            "SELECT * FROM analysis_words WHERE analysis_id = ? ORDER BY occurrences DESC, lemma LIMIT 200",
             (analysis["id"],),
         ).fetchall()
     subtitle = conn.execute(
         "SELECT * FROM subtitles WHERE material_id = ? ORDER BY id DESC LIMIT 1", (material_id,)
     ).fetchone()
-    return {"material": material, "analysis": analysis, "words": words, "subtitle": subtitle}
+    return {"material": material, "analysis": analysis, "words": words,
+            "word_total": word_total, "subtitle": subtitle}
 
 
 def save_subtitle(conn: sqlite3.Connection, material_id: int, text: str,

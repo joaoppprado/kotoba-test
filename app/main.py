@@ -459,6 +459,21 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         data = discovery.material_detail(conn, material_id)
         if not data:
             raise HTTPException(status_code=404, detail="Material não encontrado.")
+        subtitle = data["subtitle"]
+        text = subtitle["text"] if subtitle and subtitle["text"].strip() else ""
+        if not text and data["analysis"]:
+            text = data["analysis"]["text"]
+        if text.strip():
+            knowledge = Knowledge.from_db(conn, request.app.state.base_terms)
+            result = analyze_text(
+                text, request.app.state.tokenizer, request.app.state.lookup,
+                knowledge, band_limits(request),
+            )
+            if data["analysis"]:
+                service.update_analysis(conn, data["analysis"]["id"], result)
+            else:
+                service.save_analysis(conn, result, material_id)
+            data = discovery.material_detail(conn, material_id)
         return templates.TemplateResponse(
             request=request, name="material.html",
             context=base_ctx(

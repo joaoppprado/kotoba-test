@@ -90,6 +90,9 @@
     {% else %}
     <p class="mt-3 text-sm text-muted dark:text-night-muted">Nenhuma palavra nova neste material.</p>
     {% endif %}
+    {% if word_total > words|length %}
+    <p class="mt-3 text-xs text-muted dark:text-night-muted">Mostrando as {{ words|length }} palavras mais frequentes de {{ word_total }}.</p>
+    {% endif %}
     {% else %}
     <p class="mt-3 text-sm leading-6 text-muted dark:text-night-muted">
       Análise indisponível. Se a legenda não pôde ser lida, cole o texto abaixo.
