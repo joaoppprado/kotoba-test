@@ -57,6 +57,33 @@ CREATE TABLE IF NOT EXISTS knowledge_events (
     origin TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS wanikani_subjects_cache (
+    subject_id INTEGER PRIMARY KEY,
+    object_type TEXT,
+    characters TEXT,
+    slug TEXT,
+    level INTEGER,
+    data_updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS wanikani_assignments_cache (
+    subject_id INTEGER PRIMARY KEY,
+    srs_stage INTEGER,
+    available_at TEXT,
+    started_at TEXT,
+    passed_at TEXT,
+    burned_at TEXT,
+    data_updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS wanikani_summary_cache (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    fetched_at TEXT NOT NULL,
+    reviews_available INTEGER NOT NULL,
+    lessons_available INTEGER NOT NULL,
+    next_review_at TEXT
+);
 """
 
 

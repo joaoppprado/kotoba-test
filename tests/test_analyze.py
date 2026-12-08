@@ -85,3 +85,9 @@ def test_lexical_coverage_is_consistent():
 def test_segments_rebuild_text():
     for text in (T1, T2, T3, T4):
         assert "".join(s.text for s in run(text).segments) == text
+
+
+def test_known_compound_merges_split_tokens():
+    result = analyze_text("一つ", TOKENIZER, DICT, knowledge(known={"一つ"}))
+    assert result.unknown == 0
+    assert result.known == 2

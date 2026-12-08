@@ -166,3 +166,75 @@ def test_onboarding_hides_after_first_analysis(client):
     analyze(client, T1)
     assert "Comece por aqui" not in client.get("/").text
     assert "Comece por aqui" in client.get("/?intro=1").text
+
+
+class FakeWK:
+    configured = True
+
+    def test_connection(self):
+        return {"username": "tester", "level": 3}
+
+    def sync(self, conn):
+        from app import db
+
+        for key, value in {
+            "wanikani_last_sync": "2026-12-08T18:00:00+00:00",
+            "wanikani_username": "tester",
+            "wanikani_level": "3",
+            "wanikani_last_error": "",
+            "wanikani_enabled": "1",
+        }.items():
+            db.set_setting(conn, key, value)
+        conn.execute("DELETE FROM wanikani_summary_cache")
+        conn.execute(
+            "INSERT INTO wanikani_summary_cache (id, fetched_at, reviews_available, lessons_available, next_review_at) "
+            "VALUES (1, 'x', 7, 3, NULL)"
+        )
+        conn.execute(
+            "INSERT INTO word_knowledge (lemma_norm, display, reading, status, origin, created_at, updated_at) "
+            "VALUES ('猫', '猫', NULL, 'known', 'wanikani', 'x', 'x') ON CONFLICT(lemma_norm) DO NOTHING"
+        )
+        conn.commit()
+        return {"guru_words": 1, "reviews": 7, "lessons": 3}
+
+
+class BadWK:
+    configured = True
+
+    def test_connection(self):
+        from app.wanikani import WaniKaniError
+
+        raise WaniKaniError("auth", "Token inválido.")
+
+    def sync(self, conn):
+        from app.wanikani import WaniKaniError
+
+        raise WaniKaniError("auth", "Token inválido.")
+
+
+def test_wanikani_sem_token(client, monkeypatch):
+    monkeypatch.delenv("WANIKANI_TOKEN", raising=False)
+    assert "não configurado" in client.get("/configuracoes").text
+    response = client.post("/configuracoes/wanikani/sincronizar", follow_redirects=True)
+    assert "Nenhum token configurado" in response.text
+
+
+def test_wanikani_sync_and_disconnect(client):
+    client.app.state.wanikani = FakeWK()
+    response = client.post("/configuracoes/wanikani/sincronizar", follow_redirects=True)
+    assert "WaniKani sincronizado" in response.text
+    assert "conectado" in response.text
+    assert ">7</p>" in client.get("/").text
+    client.post("/configuracoes/wanikani/desconectar", follow_redirects=True)
+    assert "desconectado" in client.get("/configuracoes").text
+    conn = sqlite3.connect(client.app.state.paths.real_db)
+    assert conn.execute("SELECT COUNT(*) FROM word_knowledge WHERE origin='wanikani'").fetchone()[0] == 0
+
+
+def test_wanikani_auth_error_keeps_cache(client):
+    client.app.state.wanikani = FakeWK()
+    client.post("/configuracoes/wanikani/sincronizar")
+    client.app.state.wanikani = BadWK()
+    response = client.post("/configuracoes/wanikani/sincronizar", follow_redirects=True)
+    assert "Token inválido" in response.text
+    assert "Revisões 7" in response.text

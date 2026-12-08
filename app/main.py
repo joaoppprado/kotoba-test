@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -14,6 +15,7 @@ from . import config, db, service
 from .analyze import analyze_text
 from .dictionary import Lookup, NullDictionary, open_dictionary
 from .knowledge import Knowledge
+from .wanikani import WaniKaniClient, WaniKaniError, WaniKaniStatus
 
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -29,7 +31,8 @@ def pt_date(day: date) -> str:
 
 
 def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = None,
-               tokenizer=None, base_terms: set[str] | None = None) -> FastAPI:
+               tokenizer=None, base_terms: set[str] | None = None,
+               wanikani_client=None) -> FastAPI:
     paths = paths or config.AppPaths()
     real_conn = db.connect(paths.real_db)
     db.init_db(real_conn)
@@ -47,6 +50,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
     app.state.lookup = lookup
     app.state.tokenizer = tok
     app.state.base_terms = base
+    app.state.wanikani = wanikani_client
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
     def demo_on(request: Request) -> bool:
@@ -65,6 +69,11 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             yield conn
         finally:
             conn.close()
+
+    def wk(request: Request):
+        if request.app.state.wanikani is not None:
+            return request.app.state.wanikani
+        return WaniKaniClient(os.environ.get("WANIKANI_TOKEN", ""))
 
     def base_ctx(request: Request, active: str, **extra):
         preview = request.query_params.get("tema")
@@ -98,7 +107,8 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         return templates.TemplateResponse(
             request=request, name="hoje.html",
             context=base_ctx(request, "hoje", stats=stats,
-                             intro=request.query_params.get("intro") == "1"),
+                             intro=request.query_params.get("intro") == "1",
+                             wanikani=WaniKaniStatus.from_db(conn, wk(request).configured)),
         )
 
     @app.get("/descobrir", response_class=HTMLResponse)
@@ -213,6 +223,10 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
                 dictionary_ready=not isinstance(request.app.state.lookup, NullDictionary),
                 band_min=db.get_setting(request.app.state.real_conn, "band_min", "88"),
                 band_max=db.get_setting(request.app.state.real_conn, "band_max", "96"),
+                wanikani=WaniKaniStatus.from_db(conn, wk(request).configured),
+                wanikani_guru=conn.execute(
+                    "SELECT COUNT(*) AS n FROM word_knowledge WHERE origin='wanikani' AND status='known'"
+                ).fetchone()["n"],
             ),
         )
 
@@ -278,6 +292,41 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
     ):
         service.import_known(conn, linhas, request.app.state.lookup)
         return RedirectResponse("/configuracoes", status_code=303)
+
+    @app.post("/configuracoes/wanikani/testar")
+    def wanikani_testar(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        client = wk(request)
+        if not client.configured:
+            return RedirectResponse("/configuracoes?wanikani=sem_token", status_code=303)
+        try:
+            user = client.test_connection()
+        except WaniKaniError as exc:
+            db.set_setting(conn, "wanikani_last_error", exc.code)
+            return RedirectResponse(f"/configuracoes?wanikani={exc.code}", status_code=303)
+        db.set_setting(conn, "wanikani_username", str(user.get("username") or ""))
+        db.set_setting(conn, "wanikani_level", str(user.get("level") or ""))
+        db.set_setting(conn, "wanikani_last_error", "")
+        return RedirectResponse("/configuracoes?wanikani=testado", status_code=303)
+
+    @app.post("/configuracoes/wanikani/sincronizar")
+    def wanikani_sincronizar(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        client = wk(request)
+        if not client.configured:
+            return RedirectResponse("/configuracoes?wanikani=sem_token", status_code=303)
+        try:
+            client.sync(conn)
+        except WaniKaniError as exc:
+            db.set_setting(conn, "wanikani_last_error", exc.code)
+            return RedirectResponse(f"/configuracoes?wanikani={exc.code}", status_code=303)
+        return RedirectResponse("/configuracoes?wanikani=ok", status_code=303)
+
+    @app.post("/configuracoes/wanikani/desconectar")
+    def wanikani_desconectar(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        conn.execute("DELETE FROM word_knowledge WHERE origin = 'wanikani'")
+        conn.commit()
+        db.set_setting(conn, "wanikani_enabled", "0")
+        db.set_setting(conn, "wanikani_last_error", "")
+        return RedirectResponse("/configuracoes?wanikani=desconectado", status_code=303)
 
     @app.exception_handler(404)
     def not_found(request: Request, exc):

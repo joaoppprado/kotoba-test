@@ -20,6 +20,12 @@ class Knowledge:
             return "known"
         return "unknown"
 
+    def is_known_term(self, term: str) -> bool:
+        return term in self.known or term in self.base
+
+    def is_ignored_term(self, term: str) -> bool:
+        return term in self.ignored
+
     @classmethod
     def from_db(cls, conn: sqlite3.Connection, base_terms: set[str]) -> "Knowledge":
         known: set[str] = set()
