@@ -2,19 +2,23 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import uuid
 from datetime import date
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Form, HTTPException, Request
+import httpx
+from fastapi import BackgroundTasks, Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sudachipy import dictionary as sudachi_dictionary
 
-from . import config, db, service
+from . import config, db, discovery, service
 from .analyze import analyze_text
 from .dictionary import Lookup, NullDictionary, open_dictionary
+from .jobs import run_jobs
 from .knowledge import Knowledge
+from .subtitles import SubtitleUnavailable
 from .wanikani import WaniKaniClient, WaniKaniError, WaniKaniStatus
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -32,13 +36,14 @@ def pt_date(day: date) -> str:
 
 def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = None,
                tokenizer=None, base_terms: set[str] | None = None,
-               wanikani_client=None) -> FastAPI:
+               wanikani_client=None, job_runner=None, http_client: httpx.Client | None = None) -> FastAPI:
     paths = paths or config.AppPaths()
     real_conn = db.connect(paths.real_db)
     db.init_db(real_conn)
     demo_conn = db.connect(paths.demo_db)
     db.init_db(demo_conn)
     demo_conn.close()
+    discovery.seed_curated_sources(real_conn, paths.base_words.parent / "curated_sources.json")
 
     base = base_terms if base_terms is not None else config.load_base_terms(paths.base_words)
     lookup = lookup if lookup is not None else open_dictionary(paths.dictionary_db)
@@ -51,6 +56,8 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
     app.state.tokenizer = tok
     app.state.base_terms = base
     app.state.wanikani = wanikani_client
+    app.state.job_runner = job_runner or run_jobs
+    app.state.http = http_client or httpx.Client(timeout=30)
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
     def demo_on(request: Request) -> bool:
@@ -74,6 +81,25 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         if request.app.state.wanikani is not None:
             return request.app.state.wanikani
         return WaniKaniClient(os.environ.get("WANIKANI_TOKEN", ""))
+
+    def content_path(request: Request) -> Path:
+        return request.app.state.paths.demo_db if demo_on(request) else request.app.state.paths.real_db
+
+    def safe_back(value: str | None) -> str:
+        if value and value.startswith("/") and not value.startswith("//"):
+            return value
+        return "/descobrir"
+
+    def schedule_jobs(request: Request, background: BackgroundTasks, job_ids: list[int]) -> None:
+        if job_ids:
+            background.add_task(
+                request.app.state.job_runner,
+                content_path(request),
+                request.app.state.paths.dictionary_db,
+                request.app.state.paths.base_words,
+                job_ids,
+                band_limits(request),
+            )
 
     def base_ctx(request: Request, active: str, **extra):
         preview = request.query_params.get("tema")
@@ -112,9 +138,42 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         )
 
     @app.get("/descobrir", response_class=HTMLResponse)
-    def descobrir(request: Request):
+    def descobrir(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        q = request.query_params
+
+        def num(name: str):
+            try:
+                return float(q.get(name)) if q.get(name) else None
+            except ValueError:
+                return None
+
+        filters = {
+            "fonte": int(q["fonte"]) if (q.get("fonte") or "").isdigit() else None,
+            "cob_min": num("cob_min"),
+            "cob_max": num("cob_max"),
+            "dur_max": num("dur_max"),
+            "legenda": q.get("legenda") or None,
+            "salvos": q.get("salvos") == "1",
+            "assistidos": q.get("assistidos") == "1",
+            "sem_analise": q.get("sem_analise") == "1",
+        }
+        cards = discovery.feed(
+            conn,
+            source_id=filters["fonte"],
+            coverage_min=filters["cob_min"],
+            coverage_max=filters["cob_max"],
+            duration_max=int(filters["dur_max"] * 60) if filters["dur_max"] else None,
+            subtitle=filters["legenda"],
+            saved=filters["salvos"],
+            watched=filters["assistidos"],
+            no_analysis=filters["sem_analise"],
+        )
         return templates.TemplateResponse(
-            request=request, name="descobrir.html", context=base_ctx(request, "descobrir")
+            request=request, name="descobrir.html",
+            context=base_ctx(
+                request, "descobrir", feed=cards, sources=discovery.list_sources(conn),
+                jobs=discovery.job_counts(conn), filters=filters,
+            ),
         )
 
     @app.get("/analisar", response_class=HTMLResponse)
@@ -184,7 +243,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
     def analisar_palavra(
         request: Request, analysis_id: int,
         lemma: str = Form(...), display: str = Form(...), action: str = Form(...),
-        conn: sqlite3.Connection = Depends(get_conn),
+        voltar: str = Form(""), conn: sqlite3.Connection = Depends(get_conn),
     ):
         row = service.get_analysis(conn, analysis_id)
         if not row:
@@ -202,7 +261,9 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
                 request=request, name="partials/analysis_result.html",
                 context={"request": request, "result": result, "analysis_id": analysis_id},
             )
-        return RedirectResponse(f"/analisar/historico/{analysis_id}", status_code=303)
+        return RedirectResponse(
+            safe_back(voltar) if voltar else f"/analisar/historico/{analysis_id}", status_code=303
+        )
 
     @app.post("/analisar/historico/{analysis_id}/excluir")
     def analisar_excluir(
@@ -227,6 +288,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
                 wanikani_guru=conn.execute(
                     "SELECT COUNT(*) AS n FROM word_knowledge WHERE origin='wanikani' AND status='known'"
                 ).fetchone()["n"],
+                sources=discovery.list_sources(conn),
             ),
         )
 
@@ -327,6 +389,146 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         db.set_setting(conn, "wanikani_enabled", "0")
         db.set_setting(conn, "wanikani_last_error", "")
         return RedirectResponse("/configuracoes?wanikani=desconectado", status_code=303)
+
+    @app.post("/descobrir/atualizar")
+    def descobrir_atualizar(
+        request: Request, background: BackgroundTasks, conn: sqlite3.Connection = Depends(get_conn)
+    ):
+        summary = discovery.fetch_all(conn, request.app.state.http)
+        job_ids = discovery.enqueue_analysis(conn)
+        schedule_jobs(request, background, job_ids)
+        return RedirectResponse(
+            f"/descobrir?atualizado={summary['materials']}&erros={summary['errors']}", status_code=303
+        )
+
+    @app.get("/descobrir/progresso", response_class=HTMLResponse)
+    def descobrir_progresso(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        counts = discovery.job_counts(conn)
+        active = counts["pending"] + counts["running"]
+        response = templates.TemplateResponse(
+            request=request, name="partials/progress.html",
+            context={"request": request, "counts": counts},
+        )
+        if active == 0:
+            response.headers["HX-Refresh"] = "true"
+        return response
+
+    @app.post("/descobrir/manual")
+    def descobrir_manual(
+        request: Request, background: BackgroundTasks, url: str = Form(""), texto: str = Form(""),
+        titulo: str = Form(""), conn: sqlite3.Connection = Depends(get_conn),
+    ):
+        if texto.strip():
+            text = texto.strip()
+            if len(text) > config.MAX_TEXT_CHARS:
+                return RedirectResponse("/descobrir?erro=limite", status_code=303)
+            item = {
+                "url": f"urn:manual:{uuid.uuid4()}", "external_id": None,
+                "title": titulo.strip() or text[:48], "author": "colado",
+                "thumbnail": None, "published_at": None, "text": text,
+            }
+            material_id = discovery.upsert_material(conn, None, "text", item)
+            knowledge = Knowledge.from_db(conn, request.app.state.base_terms)
+            result = analyze_text(
+                text, request.app.state.tokenizer, request.app.state.lookup, knowledge,
+                band_limits(request),
+            )
+            service.save_analysis(conn, result, material_id)
+            return RedirectResponse(f"/materiais/{material_id}", status_code=303)
+        if url.strip():
+            link = url.strip()
+            if not link.startswith("http://") and not link.startswith("https://"):
+                return RedirectResponse("/descobrir?erro=url", status_code=303)
+            video_id = discovery.youtube_video_id(link)
+            item = {
+                "url": link, "external_id": video_id,
+                "title": titulo.strip() or link, "author": None,
+                "thumbnail": None, "published_at": None, "text": "",
+            }
+            material_id = discovery.upsert_material(conn, None, "video" if video_id else "text", item)
+            conn.commit()
+            if video_id:
+                schedule_jobs(request, background, discovery.enqueue_analysis(conn, material_id))
+            return RedirectResponse(f"/materiais/{material_id}", status_code=303)
+        return RedirectResponse("/descobrir?erro=manual", status_code=303)
+
+    @app.get("/materiais/{material_id}", response_class=HTMLResponse)
+    def material_view(
+        request: Request, material_id: int, conn: sqlite3.Connection = Depends(get_conn)
+    ):
+        data = discovery.material_detail(conn, material_id)
+        if not data:
+            raise HTTPException(status_code=404, detail="Material não encontrado.")
+        return templates.TemplateResponse(
+            request=request, name="material.html",
+            context=base_ctx(
+                request, "descobrir", **data, erro=request.query_params.get("erro"),
+                max_chars=config.MAX_TEXT_CHARS,
+            ),
+        )
+
+    @app.post("/materiais/{material_id}/salvar")
+    def material_salvar(
+        material_id: int, voltar: str = Form("/descobrir"),
+        conn: sqlite3.Connection = Depends(get_conn),
+    ):
+        discovery.toggle_saved(conn, material_id)
+        return RedirectResponse(safe_back(voltar), status_code=303)
+
+    @app.post("/materiais/{material_id}/assistido")
+    def material_assistido(
+        material_id: int, watched: str = Form("1"), voltar: str = Form("/descobrir"),
+        conn: sqlite3.Connection = Depends(get_conn),
+    ):
+        discovery.mark_watched(conn, material_id, watched == "1")
+        return RedirectResponse(safe_back(voltar), status_code=303)
+
+    @app.post("/materiais/{material_id}/legenda")
+    def material_legenda(
+        request: Request, material_id: int, texto: str = Form(""),
+        conn: sqlite3.Connection = Depends(get_conn),
+    ):
+        if not texto.strip():
+            return RedirectResponse(f"/materiais/{material_id}?erro=vazio", status_code=303)
+        if len(texto) > config.MAX_TEXT_CHARS:
+            return RedirectResponse(f"/materiais/{material_id}?erro=limite", status_code=303)
+        discovery.save_subtitle(conn, material_id, texto, "pasted")
+        knowledge = Knowledge.from_db(conn, request.app.state.base_terms)
+        result = analyze_text(
+            texto, request.app.state.tokenizer, request.app.state.lookup, knowledge,
+            band_limits(request),
+        )
+        service.save_analysis(conn, result, material_id)
+        return RedirectResponse(f"/materiais/{material_id}", status_code=303)
+
+    @app.post("/materiais/{material_id}/reanalisar")
+    def material_reanalisar(
+        request: Request, background: BackgroundTasks, material_id: int,
+        conn: sqlite3.Connection = Depends(get_conn),
+    ):
+        schedule_jobs(request, background, discovery.enqueue_analysis(conn, material_id))
+        return RedirectResponse(f"/materiais/{material_id}", status_code=303)
+
+    @app.post("/configuracoes/fontes")
+    def fonte_adicionar(
+        request: Request, kind: str = Form("youtube_channel"), name: str = Form(""),
+        url: str = Form(""), conn: sqlite3.Connection = Depends(get_conn),
+    ):
+        try:
+            discovery.add_source(conn, kind, name, url, request.app.state.http)
+        except ValueError:
+            return RedirectResponse("/configuracoes?fonte=erro#fontes", status_code=303)
+        return RedirectResponse("/configuracoes?fonte=ok#fontes", status_code=303)
+
+    @app.post("/configuracoes/fontes/{source_id}/alternar")
+    def fonte_alternar(source_id: int, conn: sqlite3.Connection = Depends(get_conn)):
+        discovery.toggle_source(conn, source_id)
+        return RedirectResponse("/configuracoes#fontes", status_code=303)
+
+    @app.post("/configuracoes/fontes/{source_id}/remover")
+    def fonte_remover(source_id: int, conn: sqlite3.Connection = Depends(get_conn)):
+        discovery.remove_source(conn, source_id)
+        return RedirectResponse("/configuracoes#fontes", status_code=303)
 
     @app.exception_handler(404)
     def not_found(request: Request, exc):

@@ -119,6 +119,65 @@
       </div>
     </section>
 
+    <section id="fontes" class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <div>
+        <h2 class="font-medium">Fontes</h2>
+        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">Canais do YouTube e feeds RSS usados na descoberta.</p>
+      </div>
+      <div>
+        {% if request.query_params.get('fonte') == 'ok' %}
+        <p class="mb-3 text-sm text-muted dark:text-night-muted">Fonte adicionada.</p>
+        {% elif request.query_params.get('fonte') == 'erro' %}
+        <p class="mb-3 text-sm text-accent">Não consegui adicionar: URL inválida, canal não encontrado ou fonte já existe.</p>
+        {% endif %}
+        <form method="post" action="/configuracoes/fontes" class="flex flex-wrap items-end gap-2">
+          <label class="flex flex-col gap-1 text-sm">tipo
+            <select name="kind" class="field py-1.5">
+              <option value="youtube_channel">canal do YouTube</option>
+              <option value="rss">RSS / site</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-sm">nome (opcional)
+            <input name="name" class="field py-1.5" placeholder="ex.: Comprehensible Japanese">
+          </label>
+          <label class="flex min-w-[16rem] flex-1 flex-col gap-1 text-sm">URL
+            <input name="url" required class="field py-1.5" placeholder="https://www.youtube.com/@canal ou https://site/feed.xml">
+          </label>
+          <button type="submit" class="btn btn-primary">Adicionar</button>
+        </form>
+        {% if sources %}
+        <ul class="mt-4 divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
+          {% for s in sources %}
+          <li class="py-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="flex flex-wrap items-center gap-2 font-medium">
+                  {{ s.name }}
+                  <span class="chip {{ 'chip-ideal' if s.enabled else 'chip-na' }}">{{ 'ativa' if s.enabled else 'desligada' }}</span>
+                </p>
+                <p class="mt-0.5 text-xs text-muted dark:text-night-muted">
+                  {{ 'YouTube' if s.kind == 'youtube_channel' else 'RSS' }} · {{ s.materials }} materiais{% if s.last_fetch_at %} · buscada {{ s.last_fetch_at[:10] }}{% endif %}
+                </p>
+                {% if s.last_error %}<p class="mt-0.5 text-xs text-accent">{{ s.last_error }}</p>{% endif %}
+              </div>
+              <div class="flex gap-1">
+                <form method="post" action="/configuracoes/fontes/{{ s.id }}/alternar">
+                  <button type="submit" class="btn btn-ghost">{{ 'desligar' if s.enabled else 'ligar' }}</button>
+                </form>
+                <form method="post" action="/configuracoes/fontes/{{ s.id }}/remover">
+                  <button type="submit" class="btn btn-ghost">remover</button>
+                </form>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mt-4 text-sm text-muted dark:text-night-muted">Nenhuma fonte ainda.</p>
+        {% endif %}
+      </div>
+    </section>
+
     <section class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
       <div>
         <h2 class="font-medium">Conhecimento</h2>
@@ -192,7 +251,7 @@
     <section class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
       <div>
         <h2 class="font-medium">Sobre</h2>
-        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">Versão 0.1 · Etapa 1.</p>
+        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">Versão 0.1 · Etapa 3.</p>
       </div>
       <div class="space-y-3 text-sm leading-6 text-muted dark:text-night-muted">
         <p>

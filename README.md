@@ -2,7 +2,7 @@
 
 App local para medir o que você entende de um texto japonês, guardar o histórico e (mais adiante) descobrir material no seu nível. Windows, uso pessoal, custo zero.
 
-**Etapa atual: 2 (WaniKani).** PRD em `PRD.md`.
+**Etapa atual: 3 (Descoberta).** PRD em `PRD.md`.
 
 ## Rodar
 
@@ -56,21 +56,17 @@ PRODUCT.md      contexto do produto (impeccable)
 DESIGN.md       tokens e regras de UI
 ```
 
-## O que a Etapa 1 entrega
+## O que já está pronto (Etapas 1–3)
 
 - 4 telas com navegação, tema claro/escuro e estados vazios.
 - Analisar: tokenização Sudachi, cobertura por ocorrência, palavras novas com leitura/gloss, marcar "já sei"/"ignorar" com recálculo imediato, histórico.
 - Lista manual e ignoradas em Configurações; modo demo; testes.
-
-## O que a Etapa 2 entrega
-
-- Conexão com o WaniKani pelo token do `.env` externo (a tela mostra só o status).
-- Sincronização com cache local: palavras em Guru+ viram conhecidas no medidor; revisões e lições aparecem em Hoje.
-- Testar conexão, sincronizar de novo e desconectar sem apagar o `.env`.
+- WaniKani: conexão pelo `.env` externo, sincronização com cache, palavras em Guru+ e revisões/lições no Hoje.
+- Descoberta: fontes por RSS, análise em segundo plano, cartões com selos, filtros, salvar/assistido, legenda colada e detalhe do material.
 
 ## O que ainda não existe
 
-Renshuu, descoberta por RSS, gráficos de progresso, busca no YouTube e ranking. Cada um entra na sua etapa do PRD.
+Renshuu, gráficos de progresso, busca no YouTube e ranking. Cada um entra na sua etapa do PRD.
 
 ## Licenças
 

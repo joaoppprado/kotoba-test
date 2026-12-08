@@ -1,0 +1,9 @@
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted dark:text-night-muted">
+  <span class="inline-flex items-center gap-2">
+    <span class="h-1.5 w-24 overflow-hidden rounded-full bg-stone-200 dark:bg-night-line">
+      <span class="block h-full bg-ink dark:bg-night-ink" style="width: {{ (counts.done / ((counts.done + counts.failed + counts.pending + counts.running) or 1) * 100)|round(0) }}%"></span>
+    </span>
+    analisando {{ counts.pending + counts.running }} na fila
+  </span>
+  <span class="tabular-nums">{{ counts.done }} concluídas{% if counts.failed %} · {{ counts.failed }} falharam{% endif %}</span>
+</div>

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ material.title }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+  <a href="/descobrir" class="text-sm text-muted underline underline-offset-4 hover:text-ink dark:text-night-muted dark:hover:text-night-ink">← Descobrir</a>
+
+  <h1 class="mt-4 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{{ material.title }}</h1>
+  <p class="mt-2 text-sm text-muted dark:text-night-muted">
+    {{ material.source_name or 'manual' }}
+    {% if material.author %} · {{ material.author }}{% endif %}
+    {% if material.published_at %} · {{ material.published_at[:10] }}{% endif %}
+    {% if material.duration_seconds %} · {{ material.duration_seconds // 60 }} min{% endif %}
+  </p>
+
+  <div class="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+    {% if analysis %}
+    <span class="chip chip-{{ analysis.band }}">cobertura {{ analysis.coverage_pct }}%</span>
+    {% endif %}
+    {% set legenda = {'manual': 'legenda manual', 'auto': 'legenda automática', 'pasted': 'legenda colada', 'rss': 'texto do RSS', 'none': 'sem legenda'} %}
+    <span class="chip chip-na">{{ legenda.get(material.subtitle_status, 'sem análise') }}</span>
+    {% if material.saved %}<span class="chip chip-easy">salvo</span>{% endif %}
+    {% if material.watched %}<span class="chip chip-easy">assistido</span>{% endif %}
+  </div>
+
+  <div class="mt-5 flex flex-wrap items-center gap-2">
+    <a href="{{ material.url }}" target="_blank" rel="noreferrer" class="btn btn-quiet">abrir ↗</a>
+    <form method="post" action="/materiais/{{ material.id }}/salvar">
+      <input type="hidden" name="voltar" value="/materiais/{{ material.id }}">
+      <button type="submit" class="btn btn-ghost">{{ 'remover dos salvos' if material.saved else 'salvar' }}</button>
+    </form>
+    <form method="post" action="/materiais/{{ material.id }}/assistido">
+      <input type="hidden" name="watched" value="{{ '0' if material.watched else '1' }}">
+      <input type="hidden" name="voltar" value="/materiais/{{ material.id }}">
+      <button type="submit" class="btn btn-ghost">{{ 'desmarcar assistido' if material.watched else 'marcar assistido' }}</button>
+    </form>
+    {% if not analysis and not material.watched %}
+    <form method="post" action="/materiais/{{ material.id }}/reanalisar">
+      <button type="submit" class="btn btn-ghost">tentar análise</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if erro %}
+  <p class="mt-4 text-sm text-accent">
+    {% if erro == 'vazio' %}Cole algum texto para analisar.{% elif erro == 'limite' %}Texto acima do limite.{% else %}Não deu para salvar.{% endif %}
+  </p>
+  {% endif %}
+
+  <section class="mt-10" aria-labelledby="analise">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 id="analise" class="text-sm font-medium">Análise</h2>
+      {% if analysis %}<span class="text-xs tabular-nums text-muted dark:text-night-muted">{{ analysis.known_tokens }} conhecidas · {{ analysis.unknown_tokens }} novas</span>{% endif %}
+    </div>
+    {% if analysis %}
+    <p class="mt-3 text-sm leading-6 text-muted dark:text-night-muted">
+      {{ analysis.coverage_pct }}% de cobertura estimada · {{ analysis.lexical_coverage_pct }}% por léxico ·
+      {{ analysis.unknown_tokens }} ocorrências novas
+    </p>
+    {% if words %}
+    <ul class="mt-4 divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
+      {% for w in words %}
+      <li class="flex flex-wrap items-start gap-x-4 gap-y-2 py-3">
+        <div class="min-w-0 flex-1">
+          <p class="flex flex-wrap items-baseline gap-x-2">
+            <span class="font-jp text-lg leading-7">{{ w.display }}</span>
+            {% if w.reading %}<span class="font-jp text-sm text-muted dark:text-night-muted">{{ w.reading }}</span>{% endif %}
+            <span class="rounded-full border border-line px-2 py-0.5 text-[11px] tabular-nums text-muted dark:border-night-line dark:text-night-muted">{{ w.occurrences }}×</span>
+          </p>
+          <p class="mt-0.5 text-sm text-muted dark:text-night-muted">{{ w.gloss or 'sem definição no dicionário' }}</p>
+        </div>
+        <div class="flex items-center gap-1">
+          <form method="post" action="/analisar/{{ analysis.id }}/palavra">
+            <input type="hidden" name="lemma" value="{{ w.lemma }}">
+            <input type="hidden" name="display" value="{{ w.display }}">
+            <input type="hidden" name="action" value="known">
+            <input type="hidden" name="voltar" value="/materiais/{{ material.id }}">
+            <button type="submit" class="btn btn-quiet">já sei</button>
+          </form>
+          <form method="post" action="/analisar/{{ analysis.id }}/palavra">
+            <input type="hidden" name="lemma" value="{{ w.lemma }}">
+            <input type="hidden" name="display" value="{{ w.display }}">
+            <input type="hidden" name="action" value="ignored">
+            <input type="hidden" name="voltar" value="/materiais/{{ material.id }}">
+            <button type="submit" class="btn btn-ghost">ignorar</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-3 text-sm text-muted dark:text-night-muted">Nenhuma palavra nova neste material.</p>
+    {% endif %}
+    {% else %}
+    <p class="mt-3 text-sm leading-6 text-muted dark:text-night-muted">
+      Análise indisponível. Se a legenda não pôde ser lida, cole o texto abaixo.
+    </p>
+    {% endif %}
+  </section>
+
+  <section class="mt-10" aria-labelledby="legenda">
+    <h2 id="legenda" class="text-sm font-medium">Legenda</h2>
+    {% if subtitle %}
+    <p class="mt-2 text-xs text-muted dark:text-night-muted">
+      Texto salvo: {{ subtitle.char_count }} caracteres ({{ subtitle.origin }}).
+    </p>
+    {% endif %}
+    <form method="post" action="/materiais/{{ material.id }}/legenda" class="mt-3">
+      <label for="texto" class="text-sm">Colar uma legenda ou texto</label>
+      <textarea id="texto" name="texto" rows="8" maxlength="{{ max_chars }}"
+                class="field mt-2 font-jp text-[15px] leading-8"
+                placeholder="Cole aqui a legenda do vídeo ou o texto do artigo.">{% if subtitle and not analysis %}{{ subtitle.text }}{% endif %}</textarea>
+      <div class="mt-2 flex justify-end">
+        <button type="submit" class="btn btn-primary">Salvar e analisar</button>
+      </div>
+    </form>
+    <p class="mt-2 text-xs text-muted dark:text-night-muted">O texto fica só no seu banco local.</p>
+  </section>
+</div>
+{% endblock %}

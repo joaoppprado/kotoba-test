@@ -10,6 +10,17 @@ T3 = "2026年に東京でJLPT N5を受けました。"
 T4 = "昨日、友だちと渋谷に行って、映画を見た。めっちゃ楽しかった！"
 T6 = "「ねえ、見て！あの猫、めっちゃかわいい！」「また猫を見てる…」"
 
+YOUTUBE_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">
+  <entry>
+    <yt:videoId>abc12345678</yt:videoId>
+    <title>Vídeo de teste</title>
+    <published>2026-12-01T10:00:00+00:00</published>
+    <author><name>Canal Teste</name></author>
+    <media:group><media:thumbnail url="https://img.example/1.jpg"/></media:group>
+  </entry>
+</feed>"""
+
 
 class FakeDictionary:
     ENTRIES = {

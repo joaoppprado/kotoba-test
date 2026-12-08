@@ -3,7 +3,9 @@ from __future__ import annotations
 import re
 import sqlite3
 
-from tests.helpers import T1, T2
+import httpx
+
+from tests.helpers import T1, T2, YOUTUBE_XML
 
 COVERAGE_RE = re.compile(r'([\d.]+)\s*<span class="text-lg">%</span>')
 ANALYSIS_ID_RE = re.compile(r"/analisar/(\d+)/palavra")
@@ -238,3 +240,101 @@ def test_wanikani_auth_error_keeps_cache(client):
     response = client.post("/configuracoes/wanikani/sincronizar", follow_redirects=True)
     assert "Token inválido" in response.text
     assert "Revisões 7" in response.text
+
+
+def test_source_add_toggle_remove(client, app):
+    response = client.post(
+        "/configuracoes/fontes",
+        data={"kind": "youtube_channel", "name": "Canal QA",
+              "url": "https://www.youtube.com/channel/UC12345678901234567890"},
+        follow_redirects=True,
+    )
+    assert "Canal QA" in response.text
+    conn = sqlite3.connect(app.state.paths.real_db)
+    sid = conn.execute("SELECT id FROM sources WHERE name='Canal QA'").fetchone()[0]
+    client.post(f"/configuracoes/fontes/{sid}/alternar")
+    assert sqlite3.connect(app.state.paths.real_db).execute(
+        "SELECT enabled FROM sources WHERE id=?", (sid,)).fetchone()[0] == 0
+    client.post(f"/configuracoes/fontes/{sid}/remover")
+    assert sqlite3.connect(app.state.paths.real_db).execute(
+        "SELECT COUNT(*) FROM sources").fetchone()[0] == 0
+
+
+def test_source_invalid_url(client, app):
+    response = client.post(
+        "/configuracoes/fontes", data={"kind": "rss", "name": "x", "url": "nao-e-url"},
+        follow_redirects=True,
+    )
+    assert "Não consegui adicionar" in response.text
+    assert sqlite3.connect(app.state.paths.real_db).execute(
+        "SELECT COUNT(*) FROM sources").fetchone()[0] == 0
+
+
+def test_descobrir_atualizar_with_mock_feed(client, app):
+    def handler(request):
+        if "feeds/videos.xml" in str(request.url):
+            return httpx.Response(200, content=YOUTUBE_XML.encode())
+        return httpx.Response(404)
+
+    client.app.state.http = httpx.Client(transport=httpx.MockTransport(handler))
+    client.app.state.job_runner = lambda *args, **kwargs: None
+    client.post(
+        "/configuracoes/fontes",
+        data={"kind": "youtube_channel", "name": "Canal Mock",
+              "url": "https://www.youtube.com/channel/UC12345678901234567890"},
+    )
+    response = client.post("/descobrir/atualizar", follow_redirects=True)
+    assert "Vídeo de teste" in response.text
+    conn = sqlite3.connect(app.state.paths.real_db)
+    assert conn.execute("SELECT COUNT(*) FROM materials").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM jobs WHERE status='pending'").fetchone()[0] == 1
+
+
+def test_manual_text_analyzed(client):
+    response = client.post(
+        "/descobrir/manual", data={"texto": T1, "titulo": "Texto manual QA"},
+        follow_redirects=True,
+    )
+    assert "Texto manual QA" in response.text
+    assert "cobertura" in response.text
+
+
+def test_paste_subtitle_then_mark_word(client, app):
+    client.post("/descobrir/manual", data={"url": "https://example.com/artigo", "titulo": "Artigo QA"})
+    db_path = app.state.paths.real_db
+    mid = sqlite3.connect(db_path).execute(
+        "SELECT id FROM materials WHERE title='Artigo QA'").fetchone()[0]
+    response = client.post(f"/materiais/{mid}/legenda", data={"texto": T2}, follow_redirects=True)
+    assert "猫" in response.text
+    aid, before = sqlite3.connect(db_path).execute(
+        "SELECT id, coverage_pct FROM analyses WHERE material_id=? ORDER BY id DESC LIMIT 1", (mid,)
+    ).fetchone()
+    client.post(
+        f"/analisar/{aid}/palavra",
+        data={"lemma": "猫", "display": "猫", "action": "known", "voltar": f"/materiais/{mid}"},
+    )
+    after = sqlite3.connect(db_path).execute(
+        "SELECT coverage_pct FROM analyses WHERE id=?", (aid,)).fetchone()[0]
+    assert after > before
+
+
+def test_watched_moves_out_of_default_feed(client, app):
+    client.post("/descobrir/manual", data={"texto": T1, "titulo": "Para assistir QA"})
+    mid = sqlite3.connect(app.state.paths.real_db).execute(
+        "SELECT id FROM materials WHERE title='Para assistir QA'").fetchone()[0]
+    client.post(f"/materiais/{mid}/assistido", data={"watched": "1", "voltar": "/descobrir"})
+    assert "Para assistir QA" not in client.get("/descobrir").text
+    assert "Para assistir QA" in client.get("/descobrir?assistidos=1").text
+
+
+def test_progress_partial_refreshes_when_done(client, app):
+    conn = sqlite3.connect(app.state.paths.real_db)
+    conn.execute("INSERT INTO jobs (kind, ref_id, status, created_at) VALUES ('analyze_material', 1, 'pending', 'x')")
+    conn.commit()
+    response = client.get("/descobrir/progresso")
+    assert "na fila" in response.text
+    assert response.headers.get("HX-Refresh") is None
+    conn.execute("UPDATE jobs SET status='done'")
+    conn.commit()
+    response = client.get("/descobrir/progresso")
+    assert response.headers.get("HX-Refresh") == "true"

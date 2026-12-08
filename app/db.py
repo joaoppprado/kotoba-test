@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS analyses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     input_hash TEXT NOT NULL,
     origin TEXT NOT NULL DEFAULT 'text',
+    material_id INTEGER REFERENCES materials(id) ON DELETE SET NULL,
     text TEXT NOT NULL,
     text_chars INTEGER NOT NULL,
     token_count INTEGER NOT NULL,
@@ -84,6 +85,66 @@ CREATE TABLE IF NOT EXISTS wanikani_summary_cache (
     lessons_available INTEGER NOT NULL,
     next_review_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS sources (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL CHECK (kind IN ('youtube_channel', 'rss')),
+    name TEXT NOT NULL,
+    url TEXT NOT NULL UNIQUE,
+    channel_id TEXT,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    last_fetch_at TEXT,
+    last_status TEXT NOT NULL DEFAULT 'never',
+    last_error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS materials (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_id INTEGER REFERENCES sources(id) ON DELETE SET NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('video', 'text')),
+    url TEXT NOT NULL UNIQUE,
+    external_id TEXT,
+    title TEXT NOT NULL,
+    author TEXT,
+    thumbnail_url TEXT,
+    duration_seconds INTEGER,
+    published_at TEXT,
+    subtitle_status TEXT NOT NULL DEFAULT 'unknown',
+    saved INTEGER NOT NULL DEFAULT 0,
+    watched INTEGER NOT NULL DEFAULT 0,
+    feedback TEXT,
+    consumed_at TEXT,
+    consumed_coverage REAL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS subtitles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    material_id INTEGER NOT NULL REFERENCES materials(id) ON DELETE CASCADE,
+    origin TEXT NOT NULL,
+    language TEXT,
+    text TEXT NOT NULL,
+    char_count INTEGER NOT NULL,
+    fetched_at TEXT NOT NULL,
+    UNIQUE (material_id, origin)
+);
+
+CREATE TABLE IF NOT EXISTS jobs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    ref_id INTEGER,
+    status TEXT NOT NULL DEFAULT 'pending',
+    progress INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    finished_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_materials_source ON materials(source_id);
+CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 """
 
 
@@ -102,6 +163,10 @@ def connect(path: Path) -> sqlite3.Connection:
 
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(analyses)")}
+    if "material_id" not in columns:
+        conn.execute("ALTER TABLE analyses ADD COLUMN material_id INTEGER")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_analyses_material ON analyses(material_id)")
     conn.commit()
 
 

@@ -2,55 +2,133 @@
 {% block title %}Descobrir{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
-  <h1 class="text-3xl font-semibold tracking-tight">Descobrir</h1>
-  <p class="mt-2 max-w-prose text-[15px] leading-6 text-muted dark:text-night-muted">
-    Materiais para assistir e ler no seu nível. A descoberta chega na Etapa 3,
-    e o ranking com base no seu feedback, na Etapa 6.
-  </p>
-
-  <div class="mt-10 grid gap-10 border-t border-line pt-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] dark:border-night-line">
+  <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <p class="max-w-xs font-jp text-2xl leading-relaxed text-muted dark:text-night-muted" lang="ja">
-        ちょうどいい<br>にほんごを、<br>見つける。
-      </p>
-      <p class="mt-4 max-w-xs text-sm leading-6 text-muted dark:text-night-muted">
-        Encontrar o material que você entende quase todo, sem ser fácil demais.
+      <h1 class="text-3xl font-semibold tracking-tight">Descobrir</h1>
+      <p class="mt-2 max-w-prose text-[15px] leading-6 text-muted dark:text-night-muted">
+        Materiais das suas fontes, com cobertura estimada quando a legenda pode ser lida.
       </p>
     </div>
-
-    <ol class="divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
-      <li class="py-5">
-        <div class="flex items-baseline gap-3">
-          <span class="text-xs tabular-nums text-muted dark:text-night-muted">01</span>
-          <h2 class="font-medium">Fontes que você escolhe</h2>
-        </div>
-        <p class="mt-1 pl-7 text-sm leading-6 text-muted dark:text-night-muted">
-          Canais do YouTube por RSS (sem chave), sites e podcasts de texto, ou uma URL colada.
-        </p>
-      </li>
-      <li class="py-5">
-        <div class="flex items-baseline gap-3">
-          <span class="text-xs tabular-nums text-muted dark:text-night-muted">02</span>
-          <h2 class="font-medium">Análise em segundo plano</h2>
-        </div>
-        <p class="mt-1 pl-7 text-sm leading-6 text-muted dark:text-night-muted">
-          Os vídeos aparecem na hora; a cobertura vai sendo preenchida sem travar a tela.
-        </p>
-      </li>
-      <li class="py-5">
-        <div class="flex items-baseline gap-3">
-          <span class="text-xs tabular-nums text-muted dark:text-night-muted">03</span>
-          <h2 class="font-medium">Sugestões no seu nível</h2>
-        </div>
-        <p class="mt-1 pl-7 text-sm leading-6 text-muted dark:text-night-muted">
-          Faixa de cobertura ideal, repetição das palavras novas e qualidade da legenda.
-        </p>
-      </li>
-    </ol>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="/configuracoes#fontes" class="btn btn-ghost">fontes</a>
+      <form method="post" action="/descobrir/atualizar">
+        <button type="submit" class="btn btn-primary">Atualizar fontes</button>
+      </form>
+    </div>
   </div>
 
-  <p class="mt-10 text-sm text-muted dark:text-night-muted">
-    Enquanto isso, você já pode <a href="/analisar" class="underline underline-offset-4 hover:text-ink dark:hover:text-night-ink">analisar um texto</a>.
+  {% set aviso = request.query_params.get('atualizado') %}
+  {% if aviso is not none %}
+  <p class="mt-4 text-sm text-muted dark:text-night-muted">
+    {{ aviso }} materiais atualizados
+    {% if request.query_params.get('erros', '0') != '0' %} · {{ request.query_params.get('erros') }} fonte(s) com erro{% endif %}.
   </p>
+  {% endif %}
+  {% if request.query_params.get('erro') %}
+  <p class="mt-4 text-sm text-accent">
+    {% if request.query_params.get('erro') == 'url' %}URL inválida.
+    {% elif request.query_params.get('erro') == 'limite' %}Texto acima do limite.
+    {% else %}Informe uma URL ou um texto.{% endif %}
+  </p>
+  {% endif %}
+
+  {% if jobs.pending + jobs.running > 0 %}
+  {% set counts = jobs %}
+  <div class="mt-4" hx-get="/descobrir/progresso" hx-trigger="load, every 2s" hx-swap="innerHTML">
+    {% include "partials/progress.html" %}
+  </div>
+  {% endif %}
+
+  <form method="get" action="/descobrir" class="mt-6 flex flex-wrap items-end gap-2 border-y border-line py-3 text-sm dark:border-night-line">
+    <label class="flex flex-col gap-1">fonte
+      <select name="fonte" class="field py-1.5">
+        <option value="">todas</option>
+        {% for s in sources %}<option value="{{ s.id }}" {% if filters.fonte == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">cob. mín.
+      <input name="cob_min" type="number" min="0" max="100" step="1" value="{{ filters.cob_min or '' }}" class="field w-20 py-1.5 tabular-nums">
+    </label>
+    <label class="flex flex-col gap-1">cob. máx.
+      <input name="cob_max" type="number" min="0" max="100" step="1" value="{{ filters.cob_max or '' }}" class="field w-20 py-1.5 tabular-nums">
+    </label>
+    <label class="flex flex-col gap-1">dur. máx. (min)
+      <input name="dur_max" type="number" min="0" step="1" value="{{ filters.dur_max or '' }}" class="field w-24 py-1.5 tabular-nums">
+    </label>
+    <label class="flex flex-col gap-1">legenda
+      <select name="legenda" class="field py-1.5">
+        <option value="">qualquer</option>
+        {% for value, label in [('manual','manual'),('auto','automática'),('pasted','colada'),('rss','texto do RSS'),('none','sem legenda')] %}
+        <option value="{{ value }}" {% if filters.legenda == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="flex items-center gap-1.5 py-2"><input type="checkbox" name="salvos" value="1" {% if filters.salvos %}checked{% endif %}> salvos</label>
+    <label class="flex items-center gap-1.5 py-2"><input type="checkbox" name="assistidos" value="1" {% if filters.assistidos %}checked{% endif %}> assistidos</label>
+    <label class="flex items-center gap-1.5 py-2"><input type="checkbox" name="sem_analise" value="1" {% if filters.sem_analise %}checked{% endif %}> sem análise</label>
+    <button type="submit" class="btn btn-quiet">Filtrar</button>
+    <a href="/descobrir" class="btn btn-ghost">limpar</a>
+  </form>
+
+  {% if not sources %}
+  <div class="mt-6 rounded-xl border border-line p-4 text-sm text-muted dark:border-night-line dark:text-night-muted">
+    Nenhuma fonte cadastrada ainda.
+    <a href="/configuracoes#fontes" class="underline underline-offset-4 hover:text-ink dark:hover:text-night-ink">Adicionar fonte</a>.
+  </div>
+  {% endif %}
+
+  <section class="mt-8" aria-labelledby="analisados">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 id="analisados" class="text-sm font-medium">Analisados</h2>
+      <span class="text-xs tabular-nums text-muted dark:text-night-muted">{{ feed.analyzed|length }}</span>
+    </div>
+    {% if feed.analyzed %}
+    <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% for card in feed.analyzed %}
+        {% set m = card.material %}
+        {% set words = card.words %}
+        {% include "partials/material_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="mt-3 text-sm text-muted dark:text-night-muted">Nada analisado com esses filtros.</p>
+    {% endif %}
+  </section>
+
+  <section class="mt-10" aria-labelledby="sem-analise">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 id="sem-analise" class="text-sm font-medium">Sem análise</h2>
+      <span class="text-xs tabular-nums text-muted dark:text-night-muted">{{ feed.unanalyzed|length }}</span>
+    </div>
+    <p class="mt-1 text-sm text-muted dark:text-night-muted">O material aparece mesmo quando a legenda não pode ser lida; você pode colar a legenda no detalhe.</p>
+    {% if feed.unanalyzed %}
+    <ul class="mt-3 divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
+      {% for m in feed.unanalyzed %}
+      <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+        <div class="min-w-0 flex-1">
+          <a href="/materiais/{{ m.id }}" class="font-medium hover:underline">{{ m.title }}</a>
+          <p class="mt-0.5 text-xs text-muted dark:text-night-muted">
+            {{ m.source_name or 'manual' }}{% if m.published_at %} · {{ m.published_at[:10] }}{% endif %}
+            · {% if m.subtitle_status in ('manual','auto','pasted','rss') %}legenda {{ m.subtitle_status }}{% elif m.subtitle_status == 'none' %}análise indisponível{% else %}aguardando análise{% endif %}
+          </p>
+        </div>
+        <a href="/materiais/{{ m.id }}" class="btn btn-quiet">abrir</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-3 text-sm text-muted dark:text-night-muted">Nada por aqui.</p>
+    {% endif %}
+  </section>
+
+  <details class="mt-10 border-y border-line py-4 dark:border-night-line">
+    <summary class="cursor-pointer text-sm font-medium">Adicionar URL ou texto</summary>
+    <form method="post" action="/descobrir/manual" class="mt-4 grid gap-2">
+      <input name="url" class="field" placeholder="https://www.youtube.com/watch?v=... (ou outra URL)">
+      <textarea name="texto" rows="3" class="field font-jp" placeholder="ou cole um texto em japonês"></textarea>
+      <input name="titulo" class="field" placeholder="título (opcional)">
+      <button type="submit" class="btn btn-quiet justify-self-start">Adicionar</button>
+    </form>
+  </details>
 </div>
 {% endblock %}

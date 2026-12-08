@@ -12,20 +12,20 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def save_analysis(conn: sqlite3.Connection, result: AnalysisResult) -> int:
+def save_analysis(conn: sqlite3.Connection, result: AnalysisResult, material_id: int | None = None) -> int:
     from .db import text_hash
 
     cur = conn.execute(
         """
-        INSERT INTO analyses (input_hash, origin, text, text_chars, token_count, known_tokens,
+        INSERT INTO analyses (input_hash, origin, material_id, text, text_chars, token_count, known_tokens,
             unknown_tokens, ignored_tokens, neutral_tokens, coverage_pct, lexical_coverage_pct,
             band, created_at)
-        VALUES (?, 'text', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
-            text_hash(result.text), result.text, result.text_chars, result.total_tokens,
-            result.known, result.unknown, result.ignored, result.neutral, result.coverage,
-            result.lexical_coverage, result.band, _now(),
+            text_hash(result.text), "material" if material_id else "text", material_id, result.text,
+            result.text_chars, result.total_tokens, result.known, result.unknown, result.ignored,
+            result.neutral, result.coverage, result.lexical_coverage, result.band, _now(),
         ),
     )
     analysis_id = int(cur.lastrowid)
