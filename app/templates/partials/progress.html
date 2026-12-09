@@ -1,0 +1,9 @@
+<div class="job-progress" role="status" aria-live="polite">
+  <span class="job-progress-bar">
+    <span class="goal-track">
+      <span class="goal-fill" style="width: {{ (counts.done / ((counts.done + counts.failed + counts.pending + counts.running) or 1) * 100)|round(0) }}%"></span>
+    </span>
+    analisando {{ counts.pending + counts.running }} na fila
+  </span>
+  <span class="tabular-nums">{{ counts.done }} concluídas{% if counts.failed %} · {{ counts.failed }} falharam{% endif %}</span>
+</div>

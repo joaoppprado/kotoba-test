@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+{% block title %}Configurações{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <header class="page-heading">
+    <div>
+      <h1>Configurações</h1>
+      <p>Tudo fica no seu PC. Tokens permanecem fora do projeto e nunca aparecem nesta tela.</p>
+    </div>
+  </header>
+
+  <div class="settings-layout">
+    <nav class="settings-index" aria-label="Seções das configurações">
+      <a href="#aparencia">Aparência</a>
+      <a href="#faixa">Faixa-alvo</a>
+      <a href="#demo">Modo demo</a>
+      <a href="#conexoes">Conexões</a>
+      <a href="#fontes">Fontes</a>
+      <a href="#conhecimento">Conhecimento</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+
+    <div class="settings-sections">
+      <section id="aparencia" class="settings-panel">
+        <div class="settings-panel-head">
+          <h2>Aparência</h2>
+          <p>Tema salvo neste navegador. O escuro é o padrão.</p>
+        </div>
+        <div class="settings-body">
+          <div class="settings-row">
+            <div class="settings-row-copy">
+              <h3>Tema</h3>
+              <p>Escolha o modo mais confortável para ler.</p>
+            </div>
+            <div class="settings-row-control">
+              <form method="post" action="/configuracoes/tema" class="seg-group">
+                <button type="submit" name="tema" value="light" class="seg {{ 'seg-active' if theme != 'dark' else '' }}">Claro</button>
+                <button type="submit" name="tema" value="dark" class="seg {{ 'seg-active' if theme == 'dark' else '' }}">Escuro</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faixa" class="settings-panel">
+        <div class="settings-panel-head">
+          <h2>Faixa-alvo</h2>
+          <p>Intervalo de cobertura considerado ideal. Padrão 88–96%.</p>
+        </div>
+        <div class="settings-body">
+          {% if request.query_params.get('erro') == 'faixa' %}
+          <p class="notice notice-error" role="alert">Use mínimo e máximo entre 0 e 100, com mínimo menor que o máximo.</p>
+          {% endif %}
+          <div class="settings-row">
+            <div class="settings-row-copy">
+              <h3>Cobertura ideal</h3>
+              <p>Materiais dentro da faixa recebem o selo “ideal”.</p>
+            </div>
+            <div class="settings-row-control">
+              <form method="post" action="/configuracoes/faixa" class="settings-form">
+                <label>mínimo
+                  <input type="number" name="band_min" min="0" max="100" step="1" value="{{ band_min }}" class="field w-24 tabular-nums">
+                </label>
+                <label>máximo
+                  <input type="number" name="band_max" min="0" max="100" step="1" value="{{ band_max }}" class="field w-24 tabular-nums">
+                </label>
+                <button type="submit" class="btn btn-quiet">Salvar faixa</button>
+              </form>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-copy">
+              <h3>Meta semanal</h3>
+              <p>Minutos que você quer estudar por semana.</p>
+            </div>
+            <div class="settings-row-control">
+              <form method="post" action="/configuracoes/meta" class="settings-form">
+                <label>minutos
+                  <input type="number" name="minutos" min="0" max="10080" step="5" value="{{ weekly_goal }}" class="field w-24 tabular-nums">
+                </label>
+                <button type="submit" class="btn btn-quiet">Salvar meta</button>
+                {% if request.query_params.get('erro') == 'meta' %}
+                <span class="field-error" role="alert">Use um valor entre 0 e 10080.</span>
+                {% endif %}
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="demo" class="settings-panel">
+        <div class="settings-panel-head">
+          <h2>Modo demo</h2>
+          <p>Dados fictícios em um banco separado.</p>
+        </div>
+        <div class="settings-body">
+          <div class="settings-row">
+            <div class="settings-row-copy">
+              <h3>{{ 'Modo demo ligado' if demo else 'Modo demo desligado' }}</h3>
+              <p>{% if demo %}O que aparece nas telas é fictício. Seu banco real está intacto.{% else %}Explore as telas com análises de exemplo, sem sujar seus dados.{% endif %}</p>
+            </div>
+            <div class="settings-row-control">
+              <form method="post" action="/configuracoes/demo">
+                <button type="submit" class="btn {{ 'btn-quiet' if demo else 'btn-primary' }}">{{ 'Desligar modo demo' if demo else 'Ligar modo demo' }}</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="conexoes" class="settings-panel">
+        <div class="settings-panel-head">
+          <h2>Conexões</h2>
+          <p>Tokens no <code class="code-inline">.env</code> fora do projeto. Esta tela nunca mostra o valor.</p>
+        </div>
+        <div class="settings-body">
+          {% set wk_msg = request.query_params.get('wanikani') %}
+          {% if wk_msg %}
+          <p class="notice {{ 'notice-error' if wk_msg in ('auth', 'rate', 'server', 'network', 'http', 'local') else '' }}" role="status">
+            {% if wk_msg == 'ok' %}WaniKani sincronizado.
+            {% elif wk_msg == 'testado' %}Token válido.
+            {% elif wk_msg == 'desconectado' %}WaniKani desconectado; as palavras dele saíram do cálculo.
+            {% elif wk_msg == 'sem_token' %}Nenhum token configurado no <code class="code-inline">.env</code>.
+            {% elif wk_msg == 'auth' %}Token inválido ou expirado. Edite o <code class="code-inline">.env</code> e reinicie o app.
+            {% elif wk_msg == 'rate' %}Limite do WaniKani atingido; tente de novo em instantes.
+            {% else %}Não consegui falar com o WaniKani agora. Os dados em cache continuam.
+            {% endif %}
+          </p>
+          {% endif %}
+
+          {% set rs_msg = request.query_params.get('renshuu') %}
+          {% if rs_msg %}
+          <p class="notice {{ 'notice-error' if rs_msg in ('auth', 'rate', 'server', 'network', 'http', 'local', 'pro', 'limiar_invalido') else '' }}" role="status">
+            {% if rs_msg == 'ok' %}Renshuu sincronizado.
+            {% elif rs_msg == 'testado' %}Chave válida.
+            {% elif rs_msg == 'desconectado' %}Renshuu desconectado; as palavras dele saíram do cálculo.
+            {% elif rs_msg == 'limiar' %}Limiar salvo e recalculado a partir do cache.
+            {% elif rs_msg == 'limiar_invalido' %}Use um limiar entre 0 e 100.
+            {% elif rs_msg == 'sem_token' %}Nenhuma chave configurada no <code class="code-inline">.env</code>.
+            {% elif rs_msg == 'auth' %}Chave inválida. Edite o <code class="code-inline">.env</code> e reinicie o app.
+            {% elif rs_msg == 'pro' %}Esse recurso exige Renshuu Pro.
+            {% elif rs_msg == 'rate' %}Limite diário do Renshuu atingido; tente de novo depois.
+            {% else %}Não consegui falar com o Renshuu agora. Os dados em cache continuam.
+            {% endif %}
+          </p>
+          {% endif %}
+
+          <div class="service-card">
+            <div class="service-head">
+              <div class="service-id">
+                <h3>WaniKani</h3>
+                <span class="chip chip-{{ wanikani.tone }}">{{ wanikani.label }}</span>
+              </div>
+              <div class="service-actions">
+                <form method="post" action="/configuracoes/wanikani/testar">
+                  <button type="submit" class="btn btn-ghost" {% if not wanikani.configured %}disabled{% endif %}>Testar</button>
+                </form>
+                <form method="post" action="/configuracoes/wanikani/sincronizar">
+                  <button type="submit" class="btn btn-quiet" {% if not wanikani.configured %}disabled{% endif %}>Sincronizar</button>
+                </form>
+                {% if wanikani.enabled and wanikani.has_cache %}
+                <form method="post" action="/configuracoes/wanikani/desconectar">
+                  <button type="submit" class="btn btn-ghost">Desconectar</button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+            <p class="service-meta">
+              {% if wanikani.username %}usuário {{ wanikani.username }}{% if wanikani.level %} · nível {{ wanikani.level }}{% endif %} · {% endif %}
+              {{ wanikani_guru }} palavras em Guru+
+              {% if wanikani.last_sync %}· sincronizado {{ wanikani.last_sync[:16]|replace('T', ' ') }}{% endif %}
+            </p>
+            {% if wanikani.reviews is not none %}
+            <p class="service-meta">Revisões {{ wanikani.reviews }} · lições {{ wanikani.lessons }}</p>
+            {% endif %}
+            {% if wanikani.error %}
+            {% set err_label = {'auth': 'token inválido', 'rate': 'limite atingido', 'server': 'WaniKani fora do ar', 'network': 'sem conexão', 'http': 'resposta inesperada', 'local': 'erro ao salvar localmente'}.get(wanikani.error, wanikani.error) %}
+            <p class="settings-item-error">Último erro: {{ err_label }}. Os dados em cache foram preservados.</p>
+            {% endif %}
+            {% if not wanikani.configured %}
+            <p class="service-meta">Adicione <code class="code-inline">WANIKANI_TOKEN</code> ao <code class="code-inline">.env</code> e reinicie o app.</p>
+            {% endif %}
+          </div>
+
+          <div class="service-card">
+            <div class="service-head">
+              <div class="service-id">
+                <h3>Renshuu</h3>
+                <span class="chip chip-{{ renshuu.tone }}">{{ renshuu.label }}</span>
+              </div>
+              <div class="service-actions">
+                <form method="post" action="/configuracoes/renshuu/testar">
+                  <button type="submit" class="btn btn-ghost" {% if not renshuu.configured %}disabled{% endif %}>Testar</button>
+                </form>
+                <form method="post" action="/configuracoes/renshuu/sincronizar">
+                  <button type="submit" class="btn btn-quiet" {% if not renshuu.configured %}disabled{% endif %}>Sincronizar</button>
+                </form>
+                {% if renshuu.enabled and renshuu.has_cache %}
+                <form method="post" action="/configuracoes/renshuu/desconectar">
+                  <button type="submit" class="btn btn-ghost">Desconectar</button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+            <p class="service-meta">
+              {% if renshuu.today_all is not none %}hoje {{ renshuu.today_all }} · total {{ renshuu.total }} · streak {{ renshuu.streak }} · {% endif %}
+              {{ renshuu_terms }} termos no cache
+              {% if renshuu.last_sync %}· sincronizado {{ renshuu.last_sync[:16]|replace('T', ' ') }}{% endif %}
+            </p>
+            {% if renshuu.has_cache %}
+            <p class="service-meta">Revisões {{ renshuu.reviews }} · novas {{ renshuu.new }} · API {{ renshuu.calls_today }}/{{ renshuu.daily_allowance }}</p>
+            {% endif %}
+            {% if renshuu.error %}
+            {% set rs_err = {'auth': 'chave inválida', 'rate': 'limite atingido', 'server': 'Renshuu fora do ar', 'network': 'sem conexão', 'http': 'resposta inesperada', 'local': 'erro ao salvar localmente', 'pro': 'recurso Pro'}.get(renshuu.error, renshuu.error) %}
+            <p class="settings-item-error">Último erro: {{ rs_err }}. Os dados em cache foram preservados.</p>
+            {% endif %}
+            {% if not renshuu.configured %}
+            <p class="service-meta">Adicione <code class="code-inline">RENSHUU_API_KEY</code> ao <code class="code-inline">.env</code> e reinicie o app.</p>
+            {% endif %}
+            <form method="post" action="/configuracoes/renshuu/limiar" class="service-form">
+              <label>limiar de domínio (%)
+                <input type="number" name="mastery" min="0" max="100" step="5" value="{{ renshuu.mastery }}" class="field w-20 tabular-nums">
+              </label>
+              <button type="submit" class="btn btn-quiet">Salvar e recalcular</button>
+              <span class="service-meta">Recalcula do cache, sem chamar a API.</span>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="fontes" class="settings-panel">
+        <div class="settings-panel-head">
+          <h2>Fontes</h2>
+          <p>Canais do YouTube e feeds RSS usados na descoberta. Prefira conteúdo em japonês, inglês ou português.</p>
+        </div>
+        <div class="settings-body">
+          {% if request.query_params.get('fonte') == 'ok' %}
+          <p class="notice" role="status">Fonte adicionada.</p>
+          {% elif request.query_params.get('fonte') == 'erro' %}
+          <p class="notice notice-error" role="alert">Não consegui adicionar: URL inválida, canal não encontrado ou fonte já existe.</p>
+          {% endif %}
+
+          <div class="settings-block">
+            <div class="settings-block-head">
+              <h3>Adicionar fonte</h3>
+              <p>YouTube ou RSS.</p>
+            </div>
+            <form method="post" action="/configuracoes/fontes" class="settings-form">
+              <label>tipo
+                <select name="kind" class="field">
+                  <option value="youtube_channel">canal do YouTube</option>
+                  <option value="rss">RSS / site</option>
+                </select>
+              </label>
+              <label>nome (opcional)
+                <input name="name" class="field" placeholder="ex.: Comprehensible Japanese">
+              </label>
+              <label class="grow">URL
+                <input name="url" required class="field" placeholder="https://www.youtube.com/@canal ou https://site/feed.xml">
+              </label>
+              <button type="submit" class="btn btn-primary">Adicionar</button>
+            </form>
+          </div>
+
+          <div class="settings-block">
+            <div class="settings-block-head">
+              <h3>Suas fontes</h3>
+              <span class="settings-count">{{ sources|length }}</span>
+            </div>
+            {% if sources %}
+            <ul class="settings-list">
+              {% for s in sources %}
+              <li class="settings-item">
+                <div class="settings-item-main">
+                  <p class="settings-item-title">
+                    {{ s.name }}
+                    <span class="chip {{ 'chip-ideal' if s.enabled else 'chip-na' }}">{{ 'ativa' if s.enabled else 'desligada' }}</span>
+                  </p>
+                  <p class="settings-item-meta">
+                    {{ 'YouTube' if s.kind == 'youtube_channel' else 'RSS' }} · {{ s.materials }} materiais{% if s.last_fetch_at %} · buscada {{ s.last_fetch_at[:10] }}{% endif %}
+                  </p>
+                  {% if s.last_error %}<p class="settings-item-error">{{ s.last_error }}</p>{% endif %}
+                </div>
+                <div class="settings-actions">
+                  <form method="post" action="/configuracoes/fontes/{{ s.id }}/alternar">
+                    <button type="submit" class="btn btn-ghost">{{ 'desligar' if s.enabled else 'ligar' }}</button>
+                  </form>
+                  <form method="post" action="/configuracoes/fontes/{{ s.id }}/remover">
+                    <button type="submit" class="btn btn-ghost" onclick="return confirm('Remover esta fonte? Materiais não salvos nem assistidos dela serão apagados.')">remover</button>
+                  </form>
+                </div>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <p class="settings-empty">Nenhuma fonte ainda.</p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section id="conhecimento" class="settings-panel">
+        <div class="settings-panel-head">
+          <h2>Conhecimento</h2>
+          <p>O que o medidor considera que você já sabe.</p>
+        </div>
+        <div class="settings-body">
+          <div class="settings-block">
+            <div class="settings-block-head">
+              <h3>Lista manual</h3>
+              <span class="settings-count">{{ known_total }}</span>
+            </div>
+            <form method="post" action="/configuracoes/conhecidas" class="settings-form">
+              <label class="grow">palavra
+                <input name="palavra" required placeholder="ex.: 日本語" class="field font-jp" autocomplete="off">
+              </label>
+              <button type="submit" class="btn btn-primary">Adicionar</button>
+            </form>
+            {% if known_total %}
+            <details class="mini-details" {% if pg_conhecidas > 1 %}open{% endif %}>
+              <summary>Lista manual ({{ known_total }})</summary>
+              <ul class="settings-list">
+                {% for k in known %}
+                <li class="settings-item">
+                  <span class="settings-item-main">
+                    <span class="font-jp">{{ k.display }}</span>
+                    {% if k.reading %}<span class="ml-2 font-jp text-muted dark:text-night-muted text-xs">{{ k.reading }}</span>{% endif %}
+                  </span>
+                  <form method="post" action="/configuracoes/conhecidas/remover">
+                    <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
+                    <input type="hidden" name="voltar" value="/configuracoes?pg_conhecidas={{ pg_conhecidas }}&pg_ignoradas={{ pg_ignoradas }}#conhecimento">
+                    <button type="submit" class="link-button">remover</button>
+                  </form>
+                </li>
+                {% endfor %}
+              </ul>
+              <div class="mini-pager">
+                {% if pg_conhecidas > 1 %}
+                <a href="/configuracoes?pg_conhecidas={{ pg_conhecidas - 1 }}&pg_ignoradas={{ pg_ignoradas }}#conhecimento">← anterior</a>
+                {% else %}
+                <span aria-disabled="true">← anterior</span>
+                {% endif %}
+                <span>página {{ pg_conhecidas }} de {{ paginas_conhecidas }}</span>
+                {% if pg_conhecidas < paginas_conhecidas %}
+                <a href="/configuracoes?pg_conhecidas={{ pg_conhecidas + 1 }}&pg_ignoradas={{ pg_ignoradas }}#conhecimento">próxima →</a>
+                {% else %}
+                <span aria-disabled="true">próxima →</span>
+                {% endif %}
+              </div>
+            </details>
+            {% else %}
+            <p class="settings-empty">Nenhuma palavra manual ainda.</p>
+            {% endif %}
+          </div>
+
+          <div class="settings-block">
+            <div class="settings-block-head">
+              <h3>Ignoradas</h3>
+              <span class="settings-count">{{ ignored_total }}</span>
+            </div>
+            {% if ignored_total %}
+            <details class="mini-details" {% if pg_ignoradas > 1 %}open{% endif %}>
+              <summary>Ignoradas ({{ ignored_total }})</summary>
+              <ul class="settings-list">
+                {% for k in ignored %}
+                <li class="settings-item">
+                  <span class="settings-item-main font-jp">{{ k.display }}</span>
+                  <form method="post" action="/configuracoes/ignoradas/remover">
+                    <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
+                    <input type="hidden" name="voltar" value="/configuracoes?pg_conhecidas={{ pg_conhecidas }}&pg_ignoradas={{ pg_ignoradas }}#conhecimento">
+                    <button type="submit" class="link-button">desfazer</button>
+                  </form>
+                </li>
+                {% endfor %}
+              </ul>
+              <div class="mini-pager">
+                {% if pg_ignoradas > 1 %}
+                <a href="/configuracoes?pg_conhecidas={{ pg_conhecidas }}&pg_ignoradas={{ pg_ignoradas - 1 }}#conhecimento">← anterior</a>
+                {% else %}
+                <span aria-disabled="true">← anterior</span>
+                {% endif %}
+                <span>página {{ pg_ignoradas }} de {{ paginas_ignoradas }}</span>
+                {% if pg_ignoradas < paginas_ignoradas %}
+                <a href="/configuracoes?pg_conhecidas={{ pg_conhecidas }}&pg_ignoradas={{ pg_ignoradas + 1 }}#conhecimento">próxima →</a>
+                {% else %}
+                <span aria-disabled="true">próxima →</span>
+                {% endif %}
+              </div>
+            </details>
+            {% else %}
+            <p class="settings-empty">Nada ignorado.</p>
+            {% endif %}
+          </div>
+
+          <div class="settings-block">
+            <div class="settings-block-head">
+              <h3>Importar lista</h3>
+              <p>Uma palavra por linha (também aceita vírgula).</p>
+            </div>
+            <form method="post" action="/configuracoes/importar" class="settings-form-block">
+              <label>palavras
+                <textarea name="linhas" rows="3" class="field font-jp" placeholder="日本語&#10;学生&#10;猫"></textarea>
+              </label>
+              <button type="submit" class="btn btn-quiet">Importar</button>
+            </form>
+          </div>
+
+          <div class="settings-block">
+            <div class="settings-block-head">
+              <h3>Lista base</h3>
+            </div>
+            <p class="settings-note">
+              {{ base_count }} termos (partículas, auxiliares e palavras muito comuns), versão v0 gerada do JMdict.
+              Somente leitura: é o piso de conhecimento que não depende de nenhuma API.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sobre" class="settings-panel">
+        <div class="settings-panel-head">
+          <h2>Sobre</h2>
+          <p>Versão 0.1 · Etapa 3.</p>
+        </div>
+        <div class="settings-body">
+          <div class="settings-block">
+            <p class="settings-note">
+              Dicionário:
+              {% if dictionary_ready %}
+              <span class="status-ok">JMdict instalado</span>.
+              {% else %}
+              <span class="status-bad">não instalado</span> (o app funciona com "sem definição"; veja o README para importar).
+              {% endif %}
+            </p>
+            <p class="settings-note">Dados de dicionário: JMdict, EDRDG, CC BY-SA 4.0. Tokenização: SudachiPy + SudachiDict Core, Apache-2.0.</p>
+            <p class="settings-note">Ferramenta não oficial do WaniKani. Não afiliada ao Renshuu ou ao YouTube.</p>
+            <p class="settings-note"><a href="/?intro=1">Ver a introdução de novo</a></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

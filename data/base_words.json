@@ -1,0 +1,4682 @@
+[
+  {
+    "keys": [
+      "え"
+    ],
+    "display": "え",
+    "reading": "え",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "eh?; what?",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "か"
+    ],
+    "display": "か",
+    "reading": "か",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "indicates a question; indicates an embedded question",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "かい",
+      "かえ"
+    ],
+    "display": "かい",
+    "reading": "かい",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "yes?; no?",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "かしら",
+      "かしらん"
+    ],
+    "display": "かしら",
+    "reading": "かしら",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "I wonder; do you think?",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "かと"
+    ],
+    "display": "かと",
+    "reading": "かと",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "I figured ...; ... or something",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "かな",
+      "かなあ",
+      "かなー",
+      "かなぁ"
+    ],
+    "display": "かな",
+    "reading": "かな",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "I wonder; should I?",
+    "priority": [
+      "spec1",
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "かね"
+    ],
+    "display": "かね",
+    "reading": "かね",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "interrogative sentence-ending particle expressing doubt",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "かも"
+    ],
+    "display": "かも",
+    "reading": "かも",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "may; might",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "から"
+    ],
+    "display": "から",
+    "reading": "から",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "from; since",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "からには"
+    ],
+    "display": "からには",
+    "reading": "からには",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "now that; since",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "が",
+      "ヶ",
+      "ケ"
+    ],
+    "display": "が",
+    "reading": "が",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "indicates the subject of a sentence; indicates possession",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "けど",
+      "けども"
+    ],
+    "display": "けど",
+    "reading": "けど",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "but; however",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "けれど",
+      "けれども"
+    ],
+    "display": "けれど",
+    "reading": "けれど",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "but; however",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "こそ"
+    ],
+    "display": "こそ",
+    "reading": "こそ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "it is ... that ...; precisely",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "こと"
+    ],
+    "display": "こと",
+    "reading": "こと",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "particle indicating a command; particle indicating mild enthusiasm",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "さ"
+    ],
+    "display": "さ",
+    "reading": "さ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "-ness; indicates assertion",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "さえ"
+    ],
+    "display": "さえ",
+    "reading": "さえ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "even; (if) only",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "し"
+    ],
+    "display": "し",
+    "reading": "し",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "and; besides",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "しか"
+    ],
+    "display": "しか",
+    "reading": "しか",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "nothing but; except",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "すら"
+    ],
+    "display": "すら",
+    "reading": "すら",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "even",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ぜ"
+    ],
+    "display": "ぜ",
+    "reading": "ぜ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "adds light emphasis or insistence to a statement; gives a statement a threatening or condescending tone",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ぞ"
+    ],
+    "display": "ぞ",
+    "reading": "ぞ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "adds force to a statement, decision or conclusion; indicates command",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "たい",
+      "ったい"
+    ],
+    "display": "たい",
+    "reading": "たい",
+    "pos": [
+      "auxiliary adjective",
+      "particle"
+    ],
+    "gloss": "want to do ...; would like to do ...",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "たって",
+      "ったって"
+    ],
+    "display": "たって",
+    "reading": "たって",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "even if; even though",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "たら",
+      "ったら",
+      "だら"
+    ],
+    "display": "たら",
+    "reading": "たら",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "if; when",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "たり",
+      "だり"
+    ],
+    "display": "たり",
+    "reading": "たり",
+    "pos": [
+      "auxiliary verb",
+      "copula",
+      "particle"
+    ],
+    "gloss": "-ing and -ing (e.g. \"coming and going\"); doing such things as ...",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だい"
+    ],
+    "display": "だい",
+    "reading": "だい",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "is it?; isn't it?",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だって"
+    ],
+    "display": "だって",
+    "reading": "だって",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "after all; because",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だの"
+    ],
+    "display": "だの",
+    "reading": "だの",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "and; or",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "って",
+      "て"
+    ],
+    "display": "って",
+    "reading": "って",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "you said; he said",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "っと"
+    ],
+    "display": "っと",
+    "reading": "っと",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "... right; ... there",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "つつ"
+    ],
+    "display": "つつ",
+    "reading": "つつ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "while; even though",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "で"
+    ],
+    "display": "で",
+    "reading": "で",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "at; in",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "でさえ"
+    ],
+    "display": "でさえ",
+    "reading": "でさえ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "even (e.g. even a child); as long as (it is, you are, etc.)",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "でも"
+    ],
+    "display": "でも",
+    "reading": "でも",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "but; however",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "と"
+    ],
+    "display": "と",
+    "reading": "と",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "if; when",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "とか"
+    ],
+    "display": "とか",
+    "reading": "とか",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "and the like; such as",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ところを",
+      "とこを"
+    ],
+    "display": "ところを",
+    "reading": "ところを",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "although (it is a certain time or something is in a certain condition); even though normally",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "とは"
+    ],
+    "display": "とは",
+    "reading": "とは",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "indicates word or phrase being defined; used for quoting (thoughts, speech, etc.)",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "とも"
+    ],
+    "display": "とも",
+    "reading": "とも",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "certainly; of course",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "どころ"
+    ],
+    "display": "どころ",
+    "reading": "どころ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "the place for; the time for",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "な",
+      "なあ",
+      "なー",
+      "なぁ",
+      "な〜",
+      "なあー"
+    ],
+    "display": "な",
+    "reading": "な",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "don't; do",
+    "priority": [
+      "spec1",
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "なり"
+    ],
+    "display": "なり",
+    "reading": "なり",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "or something; for instance ... (though there are other suitable options)",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "なんか"
+    ],
+    "display": "なんか",
+    "reading": "なんか",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "something like ...; things like ...",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "なんて"
+    ],
+    "display": "なんて",
+    "reading": "なんて",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "things like; something like",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "に"
+    ],
+    "display": "に",
+    "reading": "に",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "at; in",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "にて"
+    ],
+    "display": "にて",
+    "reading": "にて",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "at; in",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "には"
+    ],
+    "display": "には",
+    "reading": "には",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "to; for",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ね",
+      "ねー",
+      "ねえ",
+      "ねぇ"
+    ],
+    "display": "ね",
+    "reading": "ね",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "right?; isn't it?",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ので",
+      "んで"
+    ],
+    "display": "ので",
+    "reading": "ので",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "because; as",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "のに"
+    ],
+    "display": "のに",
+    "reading": "のに",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "although; despite",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "のみ"
+    ],
+    "display": "のみ",
+    "reading": "のみ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "only; nothing but",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "は"
+    ],
+    "display": "は",
+    "reading": "は",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "indicates sentence topic; indicates contrast with another option (stated or unstated)",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ば"
+    ],
+    "display": "ば",
+    "reading": "ば",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "if ... then; when",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "へ",
+      "ェ"
+    ],
+    "display": "へ",
+    "reading": "へ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "to; towards",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "も"
+    ],
+    "display": "も",
+    "reading": "も",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "too; also",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "もの",
+      "もん"
+    ],
+    "display": "もの",
+    "reading": "もの",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "indicates reason or excuse; indicates dissatisfaction",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ものの"
+    ],
+    "display": "ものの",
+    "reading": "ものの",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "although; though",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "や"
+    ],
+    "display": "や",
+    "reading": "や",
+    "pos": [
+      "copula",
+      "particle"
+    ],
+    "gloss": "such things as ...; and ... and",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "よ"
+    ],
+    "display": "よ",
+    "reading": "よ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "hey; you",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "よね",
+      "よな"
+    ],
+    "display": "よね",
+    "reading": "よね",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "isn't that right?",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "より",
+      "ゟ"
+    ],
+    "display": "より",
+    "reading": "より",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "than; rather than",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "わ"
+    ],
+    "display": "わ",
+    "reading": "わ",
+    "pos": [
+      "particle",
+      "pronoun"
+    ],
+    "gloss": "indicates emotion or admiration; indicates emphasis",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "を"
+    ],
+    "display": "を",
+    "reading": "を",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "indicates direct object of action; indicates subject of causative expression",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "丈",
+      "だけ"
+    ],
+    "display": "丈",
+    "reading": "だけ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "only; just",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "乃",
+      "之",
+      "の"
+    ],
+    "display": "乃",
+    "reading": "の",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "indicates possessive; nominalizes verbs and adjectives",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "乍ら",
+      "ながら"
+    ],
+    "display": "乍ら",
+    "reading": "ながら",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "while; during",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "位",
+      "くらい",
+      "ぐらい"
+    ],
+    "display": "位",
+    "reading": "くらい",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "approximately; about",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "切り",
+      "限り",
+      "切",
+      "限",
+      "きり",
+      "キリ"
+    ],
+    "display": "切り",
+    "reading": "きり",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "end; finish",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf10",
+      "ichi1",
+      "news1",
+      "nf10"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "半面",
+      "はんめん"
+    ],
+    "display": "半面",
+    "reading": "はんめん",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "while; although",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf05",
+      "ichi1",
+      "news1",
+      "nf05"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "反面",
+      "はんめん"
+    ],
+    "display": "反面",
+    "reading": "はんめん",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "while; although",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "所",
+      "処",
+      "處",
+      "ところ",
+      "とこ"
+    ],
+    "display": "所",
+    "reading": "ところ",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "place; spot",
+    "priority": [
+      "ichi1",
+      "ichi1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "所か",
+      "処か",
+      "どころか"
+    ],
+    "display": "所か",
+    "reading": "どころか",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "far from; anything but",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "所で",
+      "ところで"
+    ],
+    "display": "所で",
+    "reading": "ところで",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "by the way; incidentally",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "故",
+      "ゆえ"
+    ],
+    "display": "故",
+    "reading": "ゆえ",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "reason; circumstances",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "癖に",
+      "くせに",
+      "クセに"
+    ],
+    "display": "癖に",
+    "reading": "くせに",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "and yet; though",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "程",
+      "ほど"
+    ],
+    "display": "程",
+    "reading": "ほど",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "extent; degree",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf27",
+      "ichi1",
+      "news2",
+      "nf27"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "等",
+      "抔",
+      "など"
+    ],
+    "display": "等",
+    "reading": "など",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "et cetera; etc.",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "結果",
+      "けっか"
+    ],
+    "display": "結果",
+    "reading": "けっか",
+    "pos": [
+      "conjunction",
+      "particle"
+    ],
+    "gloss": "result; consequence",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf01",
+      "ichi1",
+      "news1",
+      "nf01"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "許り",
+      "許",
+      "ばかり",
+      "ばっかり"
+    ],
+    "display": "許り",
+    "reading": "ばかり",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "only; merely",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ご覧になる",
+      "御覧になる",
+      "ごらんになる"
+    ],
+    "display": "ご覧になる",
+    "reading": "ごらんになる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to see; to look",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ざるを得ない",
+      "ざるをえない"
+    ],
+    "display": "ざるを得ない",
+    "reading": "ざるをえない",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "have to; have no choice but to",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "そう",
+      "そっ",
+      "そー",
+      "そ〜",
+      "そお",
+      "そーお",
+      "そーう",
+      "そおお",
+      "そぅ"
+    ],
+    "display": "そう",
+    "reading": "そう",
+    "pos": [
+      "auxiliary"
+    ],
+    "gloss": "appearing that; seeming that",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "たがる"
+    ],
+    "display": "たがる",
+    "reading": "たがる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to (seem) eager to; to want to",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "たる"
+    ],
+    "display": "たる",
+    "reading": "たる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "(those) who are; (that) which is",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だ"
+    ],
+    "display": "だ",
+    "reading": "だ",
+    "pos": [
+      "auxiliary verb",
+      "copula"
+    ],
+    "gloss": "be; is",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ちゃう",
+      "じゃう"
+    ],
+    "display": "ちゃう",
+    "reading": "ちゃう",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to do completely; to do accidentally",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "っぽい",
+      "ぽい"
+    ],
+    "display": "っぽい",
+    "reading": "っぽい",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "-ish; -like",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "てる",
+      "でる"
+    ],
+    "display": "てる",
+    "reading": "てる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to be ...-ing; to have ...-ed",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "です"
+    ],
+    "display": "です",
+    "reading": "です",
+    "pos": [
+      "auxiliary verb",
+      "copula"
+    ],
+    "gloss": "be; is",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "とく",
+      "どく"
+    ],
+    "display": "とく",
+    "reading": "とく",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to do something in readiness for; to get something (needful) done",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ない"
+    ],
+    "display": "ない",
+    "reading": "ない",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "not",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "なのだ",
+      "なんだ"
+    ],
+    "display": "なのだ",
+    "reading": "なのだ",
+    "pos": [
+      "auxiliary"
+    ],
+    "gloss": "it is assuredly that ...; can say with confidence that ...",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "なら",
+      "ならば"
+    ],
+    "display": "なら",
+    "reading": "なら",
+    "pos": [
+      "auxiliary",
+      "conjunction"
+    ],
+    "gloss": "if; in case",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "なんです",
+      "なのです"
+    ],
+    "display": "なんです",
+    "reading": "なんです",
+    "pos": [
+      "auxiliary"
+    ],
+    "gloss": "it is assuredly that ...; can say with confidence that ...",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "の度に",
+      "のたびに",
+      "のたんびに"
+    ],
+    "display": "の度に",
+    "reading": "のたびに",
+    "pos": [
+      "auxiliary"
+    ],
+    "gloss": "on the occasion of",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "まい"
+    ],
+    "display": "まい",
+    "reading": "まい",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "probably not; probably won't",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "みたい"
+    ],
+    "display": "みたい",
+    "reading": "みたい",
+    "pos": [
+      "auxiliary"
+    ],
+    "gloss": "-like; sort of",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "らしい"
+    ],
+    "display": "らしい",
+    "reading": "らしい",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "seeming ...; appearing ...",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "上げる",
+      "騰げる",
+      "あげる",
+      "アゲる"
+    ],
+    "display": "上げる",
+    "reading": "あげる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to raise; to elevate",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf42",
+      "ichi1",
+      "news2",
+      "nf42"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "仕舞う",
+      "終う",
+      "了う",
+      "蔵う",
+      "しまう"
+    ],
+    "display": "仕舞う",
+    "reading": "しまう",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to finish; to stop",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "倒す",
+      "斃す",
+      "殪す",
+      "仆す",
+      "たおす"
+    ],
+    "display": "倒す",
+    "reading": "たおす",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to throw down; to bring down",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf22",
+      "ichi1",
+      "news1",
+      "nf22"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "切れる",
+      "きれる"
+    ],
+    "display": "切れる",
+    "reading": "きれる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to break; to snap",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "去る",
+      "避る",
+      "さる"
+    ],
+    "display": "去る",
+    "reading": "さる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to leave; to go away",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf29",
+      "ichi1",
+      "news2",
+      "nf29"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "参る",
+      "詣る",
+      "まいる"
+    ],
+    "display": "参る",
+    "reading": "まいる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to go; to come",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf35",
+      "ichi1",
+      "news2",
+      "nf35"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "可き",
+      "べき"
+    ],
+    "display": "可き",
+    "reading": "べき",
+    "pos": [
+      "auxiliary"
+    ],
+    "gloss": "should; must",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "合う",
+      "あう",
+      "おう"
+    ],
+    "display": "合う",
+    "reading": "あう",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to come together; to merge",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf08",
+      "ichi1",
+      "news1",
+      "nf08"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "呉れる",
+      "くれる"
+    ],
+    "display": "呉れる",
+    "reading": "くれる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to give; to let (one) have",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "回す",
+      "廻す",
+      "まわす"
+    ],
+    "display": "回す",
+    "reading": "まわす",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to turn; to rotate",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf15",
+      "ichi1",
+      "news1",
+      "nf15"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "如し",
+      "若し",
+      "ごとし"
+    ],
+    "display": "如し",
+    "reading": "ごとし",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "like; as if",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "始める",
+      "創める",
+      "はじめる"
+    ],
+    "display": "始める",
+    "reading": "はじめる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to start; to begin",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf17",
+      "ichi1",
+      "news1",
+      "nf17"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "寄越す",
+      "遣す",
+      "寄こす",
+      "よこす"
+    ],
+    "display": "寄越す",
+    "reading": "よこす",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to send; to forward",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "居らっしゃる",
+      "いらっしゃる"
+    ],
+    "display": "居らっしゃる",
+    "reading": "いらっしゃる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to come; to go",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "居る",
+      "いる"
+    ],
+    "display": "居る",
+    "reading": "いる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to be (of animate objects); to exist",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "差し上げる",
+      "差上げる",
+      "さし上げる",
+      "差しあげる",
+      "さしあげる"
+    ],
+    "display": "差し上げる",
+    "reading": "さしあげる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to lift up; to hold up",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf32",
+      "ichi1",
+      "news2",
+      "nf32"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "得る",
+      "獲る",
+      "える"
+    ],
+    "display": "得る",
+    "reading": "える",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to get; to earn",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "御座います",
+      "御座居ます",
+      "ご座います",
+      "厶います",
+      "ございます"
+    ],
+    "display": "御座います",
+    "reading": "ございます",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to be; to exist",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "慣れる",
+      "馴れる",
+      "なれる"
+    ],
+    "display": "慣れる",
+    "reading": "なれる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to get used to; to grow accustomed to",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf43",
+      "ichi1",
+      "news2",
+      "nf43"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "成る",
+      "為る",
+      "なる"
+    ],
+    "display": "成る",
+    "reading": "なる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to become; to get",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf34",
+      "ichi1",
+      "news2",
+      "nf34"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "捲る",
+      "まくる"
+    ],
+    "display": "捲る",
+    "reading": "まくる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to turn up; to roll up (e.g. sleeves)",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "掛かる",
+      "掛る",
+      "懸かる",
+      "懸る",
+      "かかる"
+    ],
+    "display": "掛かる",
+    "reading": "かかる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to take (a resource, e.g. time or money); to hang",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf47",
+      "ichi1",
+      "news2",
+      "nf47"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "損ねる",
+      "そこねる"
+    ],
+    "display": "損ねる",
+    "reading": "そこねる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to harm; to hurt",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf45",
+      "ichi1",
+      "news2",
+      "nf45"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "有る",
+      "在る",
+      "ある"
+    ],
+    "display": "有る",
+    "reading": "ある",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to be; to exist",
+    "priority": [
+      "news1",
+      "nf23",
+      "spec1",
+      "ichi1",
+      "news1",
+      "nf05",
+      "ichi1",
+      "news1",
+      "nf05",
+      "nf23",
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "来る",
+      "來る",
+      "くる",
+      "クる"
+    ],
+    "display": "来る",
+    "reading": "くる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to come (spatially or temporally); to approach",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf16",
+      "ichi1",
+      "news1",
+      "nf16"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "果たす",
+      "果す",
+      "はたす"
+    ],
+    "display": "果たす",
+    "reading": "はたす",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to accomplish; to achieve",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf29",
+      "ichi1",
+      "news2",
+      "nf29"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "極まる",
+      "窮まる",
+      "谷まる",
+      "きわまる"
+    ],
+    "display": "極まる",
+    "reading": "きわまる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to reach an extreme; to reach a limit",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf45",
+      "ichi1",
+      "news2",
+      "nf45"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "欲しい",
+      "ほしい"
+    ],
+    "display": "欲しい",
+    "reading": "ほしい",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "wanting (to have); desiring",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf18",
+      "ichi1",
+      "news1",
+      "nf18"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "漁る",
+      "あさる"
+    ],
+    "display": "漁る",
+    "reading": "あさる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to look for; to search for",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "為さい",
+      "なさい"
+    ],
+    "display": "為さい",
+    "reading": "なさい",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "do ...",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "為る",
+      "する"
+    ],
+    "display": "為る",
+    "reading": "する",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to do; to carry out",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "無い",
+      "ない"
+    ],
+    "display": "無い",
+    "reading": "ない",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "nonexistent; not being (there)",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf45",
+      "ichi1",
+      "news2",
+      "nf45"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "申し上げる",
+      "申上げる",
+      "申しあげる",
+      "もうしあげる"
+    ],
+    "display": "申し上げる",
+    "reading": "もうしあげる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to say; to tell",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf17",
+      "ichi1",
+      "news1",
+      "nf17"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "筈",
+      "弭",
+      "はず"
+    ],
+    "display": "筈",
+    "reading": "はず",
+    "pos": [
+      "auxiliary"
+    ],
+    "gloss": "should (be); bound (to be)",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf42",
+      "ichi1",
+      "news2",
+      "nf42"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "終える",
+      "了える",
+      "卒える",
+      "おえる"
+    ],
+    "display": "終える",
+    "reading": "おえる",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "to finish; to get through with",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf06",
+      "ichi1",
+      "news1",
+      "nf06"
+    ],
+    "rank": [
+      1,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "うぃる"
+    ],
+    "display": "うぃる",
+    "reading": "うぃる",
+    "pos": [
+      "auxiliary"
+    ],
+    "gloss": "I will ...; I'm going to ...",
+    "priority": [],
+    "rank": [
+      1,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "くらいなら"
+    ],
+    "display": "くらいなら",
+    "reading": "くらいなら",
+    "pos": [
+      "auxiliary"
+    ],
+    "gloss": "rather than (do ...)",
+    "priority": [],
+    "rank": [
+      1,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "たし"
+    ],
+    "display": "たし",
+    "reading": "たし",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "want to ... do something; would like to ...",
+    "priority": [],
+    "rank": [
+      1,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "ねー",
+      "ねえ",
+      "ねぇ",
+      "ね"
+    ],
+    "display": "ねー",
+    "reading": "ねー",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "nonexistent; not being (there)",
+    "priority": [],
+    "rank": [
+      1,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "まじき"
+    ],
+    "display": "まじき",
+    "reading": "まじき",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "should not be; must not be",
+    "priority": [],
+    "rank": [
+      1,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "止まない",
+      "已まない",
+      "やまない"
+    ],
+    "display": "止まない",
+    "reading": "やまない",
+    "pos": [
+      "auxiliary adjective"
+    ],
+    "gloss": "always; forever",
+    "priority": [],
+    "rank": [
+      1,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "である"
+    ],
+    "display": "である",
+    "reading": "である",
+    "pos": [
+      "copula"
+    ],
+    "gloss": "be; is",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      2,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "で御座います",
+      "でございます"
+    ],
+    "display": "で御座います",
+    "reading": "でございます",
+    "pos": [
+      "copula"
+    ],
+    "gloss": "be; is",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      2,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ざんす"
+    ],
+    "display": "ざんす",
+    "reading": "ざんす",
+    "pos": [
+      "copula"
+    ],
+    "gloss": "to be; to exist",
+    "priority": [],
+    "rank": [
+      2,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "じゃ"
+    ],
+    "display": "じゃ",
+    "reading": "じゃ",
+    "pos": [
+      "copula"
+    ],
+    "gloss": "be; is",
+    "priority": [],
+    "rank": [
+      2,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "お負けに",
+      "御負けに",
+      "おまけに"
+    ],
+    "display": "お負けに",
+    "reading": "おまけに",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "to make matters worse; besides",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "この外",
+      "このほか"
+    ],
+    "display": "この外",
+    "reading": "このほか",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "besides; moreover",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "すると"
+    ],
+    "display": "すると",
+    "reading": "すると",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "(and) then; and",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "そしたら"
+    ],
+    "display": "そしたら",
+    "reading": "そしたら",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "then; and (then)",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "その上",
+      "其の上",
+      "そのうえ"
+    ],
+    "display": "その上",
+    "reading": "そのうえ",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "in addition; furthermore",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "それじゃ",
+      "それじゃあ",
+      "そんじゃ",
+      "そいじゃ",
+      "そんじゃあ"
+    ],
+    "display": "それじゃ",
+    "reading": "それじゃ",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "well, ...; right, ...",
+    "priority": [
+      "spec1",
+      "spec2"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "それでいて"
+    ],
+    "display": "それでいて",
+    "reading": "それでいて",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "and yet; despite (all) that",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "それなのに"
+    ],
+    "display": "それなのに",
+    "reading": "それなのに",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "and yet; despite this",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "それより"
+    ],
+    "display": "それより",
+    "reading": "それより",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "apart from that; other than that",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "そんでもって",
+      "それでもって",
+      "そいでもって"
+    ],
+    "display": "そんでもって",
+    "reading": "そんでもって",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "and (so); (and) then",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だから"
+    ],
+    "display": "だから",
+    "reading": "だから",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "so; therefore",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だが"
+    ],
+    "display": "だが",
+    "reading": "だが",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "but; however",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だけど"
+    ],
+    "display": "だけど",
+    "reading": "だけど",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "but; however",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だけども"
+    ],
+    "display": "だけども",
+    "reading": "だけども",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "but; however",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だけれども"
+    ],
+    "display": "だけれども",
+    "reading": "だけれども",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "but; however",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "だったら"
+    ],
+    "display": "だったら",
+    "reading": "だったら",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "then; in that case",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ですから"
+    ],
+    "display": "ですから",
+    "reading": "ですから",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "so; therefore",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ですが"
+    ],
+    "display": "ですが",
+    "reading": "ですが",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "but; however",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "ですので"
+    ],
+    "display": "ですので",
+    "reading": "ですので",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "because; as",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "では"
+    ],
+    "display": "では",
+    "reading": "では",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "then; well",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "という訳",
+      "と言う訳",
+      "と言うわけ",
+      "とゆう訳",
+      "というわけ",
+      "とゆうわけ"
+    ],
+    "display": "という訳",
+    "reading": "というわけ",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "this is why; that is the reason why",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "とすると"
+    ],
+    "display": "とすると",
+    "reading": "とすると",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "then; if so",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "とすれば"
+    ],
+    "display": "とすれば",
+    "reading": "とすれば",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "then; if so",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "となると"
+    ],
+    "display": "となると",
+    "reading": "となると",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "when it comes to ...; where ... is concerned",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "と言うより",
+      "というより",
+      "とゆうより"
+    ],
+    "display": "と言うより",
+    "reading": "というより",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "rather than; not so much ... as ...",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "と言っても",
+      "といっても"
+    ],
+    "display": "と言っても",
+    "reading": "といっても",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "although I say; although one might say",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "にあっては",
+      "にあって"
+    ],
+    "display": "にあっては",
+    "reading": "にあっては",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "in; on",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "にも関わらず",
+      "にも拘らず",
+      "にも拘わらず",
+      "にも関らず",
+      "にもかかわらず"
+    ],
+    "display": "にも関わらず",
+    "reading": "にもかかわらず",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "in spite of; despite",
+    "priority": [
+      "spec1",
+      "ichi1",
+      "ichi1",
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "プラス"
+    ],
+    "display": "プラス",
+    "reading": "プラス",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "plus; addition",
+    "priority": [
+      "gai1",
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "一方",
+      "いっぽう"
+    ],
+    "display": "一方",
+    "reading": "いっぽう",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "one (esp. of two); the other",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf01",
+      "ichi1",
+      "news1",
+      "nf01"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "且つ",
+      "且",
+      "かつ"
+    ],
+    "display": "且つ",
+    "reading": "かつ",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "and; moreover",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "並びに",
+      "並に",
+      "ならびに"
+    ],
+    "display": "並びに",
+    "reading": "ならびに",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "and (also); both ... and",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf15",
+      "ichi1",
+      "news1",
+      "nf15"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "乃至",
+      "ないし"
+    ],
+    "display": "乃至",
+    "reading": "ないし",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "from ... to; between ... and",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "他方",
+      "たほう"
+    ],
+    "display": "他方",
+    "reading": "たほう",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "one (esp. of two); the other",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf10",
+      "ichi1",
+      "news1",
+      "nf10"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "以て",
+      "以って",
+      "もって"
+    ],
+    "display": "以て",
+    "reading": "もって",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "with; by",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "以上",
+      "已上",
+      "いじょう"
+    ],
+    "display": "以上",
+    "reading": "いじょう",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "not less than ...; ... and over",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf12",
+      "ichi1",
+      "news1",
+      "nf12"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "但し",
+      "ただし"
+    ],
+    "display": "但し",
+    "reading": "ただし",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "but; however",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何故なら",
+      "なぜなら"
+    ],
+    "display": "何故なら",
+    "reading": "なぜなら",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "because; the reason is",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何故ならば",
+      "なぜならば"
+    ],
+    "display": "何故ならば",
+    "reading": "なぜならば",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "because; for",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "偖",
+      "扨",
+      "扠",
+      "さて"
+    ],
+    "display": "偖",
+    "reading": "さて",
+    "pos": [
+      "conjunction"
+    ],
+    "gloss": "well; now",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      3,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "あいつ等",
+      "彼奴ら",
+      "彼奴等",
+      "あいつら",
+      "アイツら"
+    ],
+    "display": "あいつ等",
+    "reading": "あいつら",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "they; those guys",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "あなた方",
+      "貴方がた",
+      "貴方方",
+      "貴方々",
+      "あなたがた"
+    ],
+    "display": "あなた方",
+    "reading": "あなたがた",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "you (plural)",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "あの人",
+      "彼の人",
+      "あのひと"
+    ],
+    "display": "あの人",
+    "reading": "あのひと",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "he; she",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "あの方",
+      "彼の方",
+      "あのかた"
+    ],
+    "display": "あの方",
+    "reading": "あのかた",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "that gentleman; that lady",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "おい",
+      "オイ"
+    ],
+    "display": "おい",
+    "reading": "おい",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "hey!; say!",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "お前",
+      "御前",
+      "おまえ",
+      "おまい"
+    ],
+    "display": "お前",
+    "reading": "おまえ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "you; before (a god, nobleman, etc.)",
+    "priority": [
+      "ichi1",
+      "ichi1",
+      "news1",
+      "nf22"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "お宅",
+      "御宅",
+      "おたく"
+    ],
+    "display": "お宅",
+    "reading": "おたく",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "your house; your home",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "お母さん",
+      "御母さん",
+      "おかあさん",
+      "おかーさん"
+    ],
+    "display": "お母さん",
+    "reading": "おかあさん",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "mother; mom",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf05",
+      "ichi1",
+      "news1",
+      "nf05"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "お父さん",
+      "御父さん",
+      "おとうさん",
+      "おとっさん"
+    ],
+    "display": "お父さん",
+    "reading": "おとうさん",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "father; dad",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf07",
+      "ichi1",
+      "news1",
+      "nf07"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "こいつ等",
+      "此奴ら",
+      "此奴等",
+      "こいつら"
+    ],
+    "display": "こいつ等",
+    "reading": "こいつら",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "these guys; these fellows",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "これ等",
+      "此等",
+      "是等",
+      "之等",
+      "此れ等",
+      "これら"
+    ],
+    "display": "これ等",
+    "reading": "これら",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "these",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "その辺",
+      "其の辺",
+      "そのへん"
+    ],
+    "display": "その辺",
+    "reading": "そのへん",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "around there; near there",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "それ等",
+      "其れ等",
+      "其等",
+      "それら"
+    ],
+    "display": "それ等",
+    "reading": "それら",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "those; they",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "主",
+      "ぬし"
+    ],
+    "display": "主",
+    "reading": "ぬし",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "head (of a household, etc.); leader",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何",
+      "なに",
+      "ナニ"
+    ],
+    "display": "何",
+    "reading": "なに",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "what; you-know-what",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf02",
+      "ichi1",
+      "news1",
+      "nf02"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何か",
+      "なにか",
+      "なんか"
+    ],
+    "display": "何か",
+    "reading": "なにか",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "something; some",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf03",
+      "spec1",
+      "ichi1",
+      "news1",
+      "nf03",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何れ",
+      "どれ"
+    ],
+    "display": "何れ",
+    "reading": "どれ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "which (of three or more); well",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何れ何れ",
+      "どれどれ"
+    ],
+    "display": "何れ何れ",
+    "reading": "どれどれ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "which; well",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何人",
+      "何びと",
+      "なにびと",
+      "なんびと",
+      "なんぴと"
+    ],
+    "display": "何人",
+    "reading": "なにびと",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "anyone; any person",
+    "priority": [
+      "news1",
+      "nf07",
+      "news1",
+      "nf07"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何処",
+      "何所",
+      "何處",
+      "どこ",
+      "いずこ",
+      "いずく",
+      "いづこ",
+      "いどこ"
+    ],
+    "display": "何処",
+    "reading": "どこ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "where; what place",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf47",
+      "ichi1",
+      "news2",
+      "nf47"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何方",
+      "どちら",
+      "どっち"
+    ],
+    "display": "何方",
+    "reading": "どちら",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "which way; which direction",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "何時",
+      "いつ"
+    ],
+    "display": "何時",
+    "reading": "いつ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "when; at what time",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf29"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "俺",
+      "己",
+      "おれ",
+      "オレ",
+      "おらあ",
+      "おり"
+    ],
+    "display": "俺",
+    "reading": "おれ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "I; me",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf12",
+      "ichi1",
+      "news1",
+      "nf12"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "僕",
+      "ぼく",
+      "ボク"
+    ],
+    "display": "僕",
+    "reading": "ぼく",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "I; me",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf07",
+      "ichi1",
+      "news1",
+      "nf07"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "僕たち",
+      "僕達",
+      "ぼくたち"
+    ],
+    "display": "僕たち",
+    "reading": "ぼくたち",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "we",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "僕ら",
+      "僕等",
+      "ぼくら"
+    ],
+    "display": "僕ら",
+    "reading": "ぼくら",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "we; us",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "其れ",
+      "其",
+      "それ"
+    ],
+    "display": "其れ",
+    "reading": "それ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "that; it",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "其処",
+      "其所",
+      "そこ"
+    ],
+    "display": "其処",
+    "reading": "そこ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "there (place relatively near listener); there (place just mentioned)",
+    "priority": [
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "其奴",
+      "そいつ",
+      "そやつ",
+      "すやつ"
+    ],
+    "display": "其奴",
+    "reading": "そいつ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "he; she",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "其方",
+      "そちら",
+      "そっち"
+    ],
+    "display": "其方",
+    "reading": "そちら",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "that way; that direction",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "内",
+      "中",
+      "裡",
+      "裏",
+      "家",
+      "內",
+      "うち"
+    ],
+    "display": "内",
+    "reading": "うち",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "inside; within",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf08",
+      "ichi1",
+      "news1",
+      "nf08"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "各々",
+      "各各",
+      "各",
+      "おのおの"
+    ],
+    "display": "各々",
+    "reading": "おのおの",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "each; you (plural)",
+    "priority": [
+      "ichi1",
+      "news2",
+      "nf37",
+      "ichi1",
+      "ichi1",
+      "news2",
+      "nf37"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "君",
+      "公",
+      "きみ",
+      "キミ"
+    ],
+    "display": "君",
+    "reading": "きみ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "you; buddy",
+    "priority": [
+      "ichi1",
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "君たち",
+      "君達",
+      "きみたち"
+    ],
+    "display": "君たち",
+    "reading": "きみたち",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "you (plural); all of you",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "奴",
+      "やつ",
+      "ヤツ"
+    ],
+    "display": "奴",
+    "reading": "やつ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "fellow; guy",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf20",
+      "ichi1",
+      "news1",
+      "nf20"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "奴ら",
+      "奴等",
+      "やつ等",
+      "ヤツ等",
+      "やつら",
+      "ヤツら"
+    ],
+    "display": "奴ら",
+    "reading": "やつら",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "they; those guys",
+    "priority": [
+      "spec1",
+      "spec1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "迄",
+      "まで"
+    ],
+    "display": "迄",
+    "reading": "まで",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "until (a time); till",
+    "priority": [
+      "news2",
+      "nf46",
+      "spec1"
+    ],
+    "rank": [
+      0,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "〼",
+      "ます"
+    ],
+    "display": "〼",
+    "reading": "ます",
+    "pos": [
+      "auxiliary verb"
+    ],
+    "gloss": "expresses politeness towards the listener (or reader); expresses respect towards those affected by the action",
+    "priority": [],
+    "rank": [
+      1,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "たあ",
+      "た"
+    ],
+    "display": "たあ",
+    "reading": "たあ",
+    "pos": [
+      "particle"
+    ],
+    "gloss": "indicates word or phrase being defined; used for quoting (thoughts, speech, etc.)",
+    "priority": [],
+    "rank": [
+      0,
+      99
+    ]
+  },
+  {
+    "keys": [
+      "私",
+      "わたし",
+      "ワタシ"
+    ],
+    "display": "私",
+    "reading": "わたし",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "I; me",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf01",
+      "ichi1",
+      "news1",
+      "nf01"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "此れ",
+      "是",
+      "之",
+      "維",
+      "惟",
+      "此",
+      "是れ",
+      "之れ",
+      "これ"
+    ],
+    "display": "此れ",
+    "reading": "これ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "this; this one",
+    "priority": [
+      "ichi1"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  },
+  {
+    "keys": [
+      "誰",
+      "だれ",
+      "だあれ",
+      "だーれ"
+    ],
+    "display": "誰",
+    "reading": "だれ",
+    "pos": [
+      "pronoun"
+    ],
+    "gloss": "who",
+    "priority": [
+      "ichi1",
+      "news1",
+      "nf13",
+      "ichi1",
+      "news1",
+      "nf13"
+    ],
+    "rank": [
+      4,
+      0
+    ]
+  }
+]

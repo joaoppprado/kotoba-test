@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR" class="{{ 'dark' if theme == 'dark' else '' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kotoba: ferramenta local de estudo de japonês para medir cobertura de texto, descobrir materiais e acompanhar o próprio progresso.">
+  <title>{% block title %}kotoba{% endblock %} · estudo de japonês</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            paper: '#f4efe4',
+            surface: '#fdfaf2',
+            'surface-raised': '#ebe4d4',
+            ink: '#20242a',
+            muted: '#5b6266',
+            line: '#dbd2c0',
+            accent: '#a83a2a',
+            'accent-soft': '#f2ddd5',
+            known: '#3a6b4e',
+            unknown: '#983225',
+            night: '#111417',
+            'night-surface': '#191d21',
+            'night-raised': '#22272c',
+            'night-line': '#30363b',
+            'night-ink': '#f0ebe1',
+            'night-muted': '#a7aeab',
+            route: '#e57a62',
+            warning: '#e0b25c',
+          },
+          fontFamily: {
+            sans: ['"Segoe UI"', 'system-ui', 'sans-serif'],
+            display: ['"Shippori Mincho"', '"Yu Mincho"', '"Hiragino Mincho ProN"', '"Noto Serif JP"', 'serif'],
+            jp: ['"Yu Gothic UI"', '"Hiragino Sans"', 'Meiryo', '"Noto Sans JP"', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body class="min-h-screen bg-paper font-sans text-ink antialiased dark:bg-night dark:text-night-ink">
+  <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
+
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand">
+        <span class="brand-mark">こ</span>
+        <span>kotoba</span>
+      </a>
+      <nav class="app-nav" aria-label="Principal">
+        {% for item in nav %}
+        <a href="{{ item.href }}"
+           class="nav-link {{ 'is-active' if item.active else '' }}"
+           {% if item.active %}aria-current="page"{% endif %}>
+          <span class="nav-stop" aria-hidden="true"></span>{{ item.label }}
+        </a>
+        {% endfor %}
+      </nav>
+      <span class="connection-summary" aria-label="Fontes de conhecimento: {{ connection_summary }}">
+        <span class="connection-dot {{ 'is-configured' if connection_count else '' }}" aria-hidden="true"></span>
+        {{ connection_summary }}
+      </span>
+    </div>
+  </header>
+
+  {% if demo %}
+  <div class="demo-banner" role="status">
+    <div class="demo-banner-inner">
+      Modo demo ligado: os dados abaixo são fictícios. Seu banco real não foi tocado.
+    </div>
+  </div>
+  {% endif %}
+
+  <main id="conteudo">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="app-footer">
+    <div class="app-footer-inner">
+      <p>Dados de dicionário: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noreferrer">JMdict</a>, EDRDG, licença CC BY-SA 4.0.</p>
+      <p>Ferramenta não oficial do WaniKani. Não afiliada ao Renshuu ou ao YouTube.</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

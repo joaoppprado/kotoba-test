@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+{% block title %}Hoje{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <header class="page-heading">
+    <div>
+      <p class="page-date">{{ today }}</p>
+      <h1>Hoje</h1>
+      <p>Seu mapa de estudo. Escolha um caminho; nenhum é obrigatório.</p>
+    </div>
+    <a href="#registro" class="btn btn-primary">Registrar estudo</a>
+  </header>
+
+  {% if onboarding %}
+  <section class="panel onboarding-panel" aria-labelledby="comece">
+    <h2 id="comece" class="text-sm font-medium">Comece por aqui</h2>
+    <ol class="onboarding-steps">
+      <li>
+        <a href="/analisar">1. Analisar um texto</a>
+        <p>Cole japonês e veja a cobertura estimada.</p>
+      </li>
+      <li>
+        <a href="/descobrir">2. Descobrir material</a>
+        <p>Adicione fontes ou cole uma URL.</p>
+      </li>
+      <li>
+        <a href="/configuracoes#conexoes">3. Conectar fontes</a>
+        <p>Conecte uma ou mais fontes; o app também funciona sem elas.</p>
+      </li>
+    </ol>
+  </section>
+  {% endif %}
+
+  <section class="study-route" aria-labelledby="mapa-estudo">
+    <div class="study-route-heading">
+      <div>
+        <h2 id="mapa-estudo">Por onde você quer começar?</h2>
+        <p>São opções independentes — não existe uma ordem certa.</p>
+      </div>
+      <span class="study-route-note">Seu progresso, sem cobrança</span>
+    </div>
+    <ul class="route-steps">
+      <li class="route-step is-current">
+        <a href="#registro" class="route-stop">
+          <span class="route-stop-mark" aria-hidden="true"></span>
+          <span>
+            <span class="route-stop-title">Registrar</span>
+            <span class="route-stop-detail">Anote seu estudo de hoje</span>
+          </span>
+        </a>
+      </li>
+      <li class="route-step">
+        <a href="/descobrir" class="route-stop">
+          <span class="route-stop-mark" aria-hidden="true"></span>
+          <span>
+            <span class="route-stop-title">Descobrir</span>
+            <span class="route-stop-detail">Escolha um material</span>
+          </span>
+        </a>
+      </li>
+      <li class="route-step">
+        <a href="/analisar" class="route-stop">
+          <span class="route-stop-mark" aria-hidden="true"></span>
+          <span>
+            <span class="route-stop-title">Analisar</span>
+            <span class="route-stop-detail">Veja cobertura e palavras novas</span>
+          </span>
+        </a>
+      </li>
+      <li class="route-step">
+        <a href="#progresso" class="route-stop">
+          <span class="route-stop-mark" aria-hidden="true"></span>
+          <span>
+            <span class="route-stop-title">Progresso</span>
+            <span class="route-stop-detail">Acompanhe o que mudou</span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <div class="today-grid">
+    <section class="panel" aria-labelledby="fontes-agora">
+      <div class="panel-head">
+        <div>
+          <h2 id="fontes-agora">Revisões disponíveis</h2>
+          <p class="source-meta">WaniKani e Renshuu, quando conectados.</p>
+        </div>
+        <a href="/configuracoes#conexoes" class="panel-link">Configurar</a>
+      </div>
+
+      <div class="source-list">
+        <article class="source-row" aria-labelledby="fonte-wk">
+          <div class="source-row-head">
+            <h3 id="fonte-wk">WaniKani</h3>
+            <span class="chip chip-{{ wanikani.tone }}">{{ wanikani.label }}</span>
+          </div>
+          {% if wanikani.reviews is not none %}
+          <div class="source-stats">
+            <span class="source-stat"><b>{{ wanikani.reviews }}</b><small>revisões</small></span>
+            <span class="source-stat"><b>{{ wanikani.lessons }}</b><small>lições</small></span>
+          </div>
+          {% if wanikani.error %}
+          <p class="source-warning">Não consegui atualizar agora; mostrando os últimos dados.</p>
+          {% endif %}
+          <p class="source-meta">
+            sincronizado {{ wanikani.last_sync[:16]|replace('T', ' ') if wanikani.last_sync else 'nunca' }}
+          </p>
+          {% else %}
+          <p class="source-empty">
+            {% if wanikani.state == 'sem_token' %}Adicione o token em Configurações para ver revisões e lições.
+            {% elif wanikani.state == 'invalido' %}O token não foi aceito. Edite o <code>.env</code> e reinicie o app.
+            {% elif wanikani.state == 'desconectado' %}Desconectado. Suas listas base e manual continuam valendo.
+            {% else %}Nada sincronizado ainda.{% endif %}
+          </p>
+          {% endif %}
+          <div class="source-links">
+            <a href="https://www.wanikani.com/dashboard" target="_blank" rel="noreferrer">abrir WaniKani</a>
+            <a href="/configuracoes">{% if wanikani.state == 'sem_token' %}configurar{% else %}sincronizar{% endif %}</a>
+          </div>
+        </article>
+
+        <article class="source-row" aria-labelledby="fonte-rs">
+          <div class="source-row-head">
+            <h3 id="fonte-rs">Renshuu</h3>
+            <span class="chip chip-{{ renshuu.tone }}">{{ renshuu.label }}</span>
+          </div>
+          {% if renshuu.has_cache %}
+          <div class="source-stats">
+            <span class="source-stat"><b>{{ renshuu.reviews }}</b><small>revisões</small></span>
+            <span class="source-stat"><b>{{ renshuu.new }}</b><small>novas</small></span>
+          </div>
+          <p class="source-meta">
+            hoje {{ renshuu.today_all or 0 }} · total {{ renshuu.total or 0 }}{% if renshuu.streak %} · {{ renshuu.streak }} dias{% endif %}
+          </p>
+          {% if renshuu.calls_today is not none %}
+          <p class="source-meta">API {{ renshuu.calls_today }}/{{ renshuu.daily_allowance }}</p>
+          {% endif %}
+          {% if renshuu.error %}
+          <p class="source-warning">Não consegui atualizar agora; mostrando os últimos dados.</p>
+          {% endif %}
+          {% else %}
+          <p class="source-empty">
+            {% if renshuu.state == 'sem_token' %}Adicione a chave em Configurações para ver revisões.
+            {% elif renshuu.state == 'invalido' %}A chave não foi aceita. Edite o <code>.env</code> e reinicie o app.
+            {% elif renshuu.state == 'desconectado' %}Desconectado. As palavras dele saíram do cálculo.
+            {% else %}Nada sincronizado ainda.{% endif %}
+          </p>
+          {% endif %}
+          <div class="source-links">
+            <a href="https://www.renshuu.org/" target="_blank" rel="noreferrer">abrir Renshuu</a>
+            <a href="/configuracoes">{% if renshuu.state == 'sem_token' %}configurar{% else %}sincronizar{% endif %}</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="meta-titulo">
+      <div class="panel-head">
+        <h2 id="meta-titulo">Meta da semana</h2>
+      </div>
+      {% set pct = (semana_minutos / meta * 100) if meta else 0 %}
+      <p class="goal-number">{{ semana_minutos }} <small>de {{ meta }} minutos</small></p>
+      <div class="goal-track" role="progressbar" aria-label="Meta semanal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ 100 if pct > 100 else pct|round(0) }}" aria-valuetext="{{ semana_minutos }} de {{ meta }} minutos nesta semana">
+        <div class="goal-fill" style="width: {{ 100 if pct > 100 else pct|round(0) }}%"></div>
+      </div>
+      <p class="goal-note"><strong>{{ streak }} dia{{ 's' if streak != 1 else '' }} seguido{{ 's' if streak != 1 else '' }}</strong> · sem pressão</p>
+    </section>
+  </div>
+
+  <section id="registro" class="panel register-panel" aria-labelledby="registro-titulo">
+    <div class="panel-head">
+      <h2 id="registro-titulo">Registrar estudo</h2>
+      <p class="panel-hint">O que você fez hoje, mesmo que pouco.</p>
+    </div>
+
+    {% if erro == 'registro' %}
+    <p class="form-error" role="alert">Registro inválido: use 1–600 minutos e uma data dos últimos 30 dias.</p>
+    {% endif %}
+
+    <form method="post" action="/hoje/registrar" class="register-form">
+      <label>Atividade
+        <select name="categoria" class="field">
+          {% for key, label in categorias %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Duração (min)
+        <input name="minutos" type="number" min="1" max="600" required class="field tabular-nums" placeholder="20">
+      </label>
+      <label>Data
+        <input name="dia" type="date" value="{{ hoje_iso }}" min="{{ min_date }}" max="{{ hoje_iso }}" class="field">
+      </label>
+      <label class="register-note">Detalhes (opcional)
+        <input name="nota" class="field" placeholder="ex.: episódio 3 do podcast">
+      </label>
+      <button type="submit" class="btn btn-primary register-submit">Registrar</button>
+    </form>
+
+    <div class="register-list">
+      <h3 class="register-list-title">Registros de hoje</h3>
+      {% if logs %}
+      <ul class="log-list">
+        {% for log in logs %}
+        <li class="log-row">
+          <span class="log-main">
+            <strong>{{ categoria_label.get(log.category, log.category) }}</strong>
+            <span class="log-minutes">· {{ log.minutes }} min</span>
+            {% if log.note %}<span class="log-note">{{ log.note }}</span>{% endif %}
+          </span>
+          <form method="post" action="/hoje/registrar/{{ log.id }}/excluir">
+            <button type="submit" class="log-delete">excluir</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty-state mt-3 text-sm">Nada registrado hoje. Seu primeiro registro pode ser pequeno.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section id="progresso" class="progress-section" aria-labelledby="progresso-titulo">
+    <div class="section-head">
+      <h2 id="progresso-titulo">Seu progresso</h2>
+      <span>desde o início</span>
+    </div>
+
+    <dl class="stat-grid">
+      <div class="stat-tile">
+        <dt>palavras conhecidas</dt>
+        <dd>{{ resumo.known }}</dd>
+      </div>
+      <div class="stat-tile">
+        <dt>materiais consumidos</dt>
+        <dd>{{ resumo.consumed }}</dd>
+      </div>
+      <div class="stat-tile">
+        <dt>cobertura média</dt>
+        <dd>{{ resumo.avg_coverage if resumo.avg_coverage is not none else 'n/d' }}{% if resumo.avg_coverage is not none %}<span>%</span>{% endif %}</dd>
+      </div>
+      <div class="stat-tile">
+        <dt>minutos (4 semanas)</dt>
+        <dd>{{ resumo.minutes_4w }}</dd>
+      </div>
+    </dl>
+
+    <div class="chart-grid">
+      <figure class="chart-panel">
+        <figcaption>
+          <h3>Tempo por semana</h3>
+          <span class="chart-caption-note">12 semanas</span>
+        </figcaption>
+        {% if charts.tempo|sum(attribute='value') %}
+        <div class="chart-canvas"><canvas id="chart-tempo" aria-label="Minutos de estudo por semana"></canvas></div>
+        {% else %}
+        <p class="empty-state chart-empty">Sem dados ainda. Quando estudar, anote os minutos para começar o acompanhamento.</p>
+        {% endif %}
+      </figure>
+
+      <figure class="chart-panel">
+        <figcaption>
+          <h3>Vocabulário conhecido</h3>
+          <span class="chart-caption-note">ao longo do tempo</span>
+        </figcaption>
+        {% if charts.vocab %}
+        <div class="chart-canvas"><canvas id="chart-vocab" aria-label="Palavras conhecidas ao longo do tempo"></canvas></div>
+        {% else %}
+        <p class="empty-state chart-empty">Marque palavras como “já sei” no Analisar para acompanhar esse progresso.</p>
+        {% endif %}
+      </figure>
+
+      <figure class="chart-panel">
+        <figcaption>
+          <h3>Cobertura média</h3>
+          <span class="chart-caption-note">por semana</span>
+        </figcaption>
+        {% if charts.cobertura %}
+        <div class="chart-canvas"><canvas id="chart-cobertura" aria-label="Cobertura média dos materiais consumidos por semana"></canvas></div>
+        {% else %}
+        <p class="empty-state chart-empty">Marque um material como assistido no Descobrir para ver a cobertura média.</p>
+        {% endif %}
+      </figure>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const charts = {
+    tempo: {{ charts.tempo|tojson }},
+    vocab: {{ charts.vocab|tojson }},
+    cobertura: {{ charts.cobertura|tojson }}
+  };
+  const canvases = document.querySelectorAll("canvas");
+  if (!window.Chart) {
+    canvases.forEach((canvas) => {
+      const note = document.createElement("p");
+      note.className = "chart-empty text-sm text-muted dark:text-night-muted";
+      note.textContent = "Os gráficos precisam de internet para carregar.";
+      canvas.replaceWith(note);
+    });
+    return;
+  }
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const ink = css("--ink");
+  const muted = css("--muted");
+  const line = css("--line");
+  const known = css("--known");
+  const accent = css("--accent");
+  const alpha = (hex, a) => {
+    const parts = hex.replace("#", "").match(/.{2}/g);
+    if (!parts || parts.length < 3) return hex;
+    return `rgba(${parseInt(parts[0], 16)},${parseInt(parts[1], 16)},${parseInt(parts[2], 16)},${a})`;
+  };
+  Chart.defaults.color = muted;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 13;
+
+  const options = (beginAtZero = true) => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: { legend: { display: false }, tooltip: { displayColors: false } },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }
+      },
+      y: {
+        beginAtZero,
+        grid: { color: alpha(line, 0.7), drawTicks: false },
+        border: { display: false },
+        ticks: { precision: 0, maxTicksLimit: 4 }
+      }
+    }
+  });
+
+  const tempo = document.getElementById("chart-tempo");
+  if (tempo) {
+    new Chart(tempo, {
+      type: "bar",
+      data: {
+        labels: charts.tempo.map((d) => d.label),
+        datasets: [{
+          data: charts.tempo.map((d) => d.value),
+          backgroundColor: alpha(known, 0.55),
+          hoverBackgroundColor: known,
+          borderRadius: 3,
+          maxBarThickness: 18
+        }]
+      },
+      options: options()
+    });
+  }
+
+  const vocab = document.getElementById("chart-vocab");
+  if (vocab) {
+    new Chart(vocab, {
+      type: "line",
+      data: {
+        labels: charts.vocab.map((d) => d.label),
+        datasets: [{
+          data: charts.vocab.map((d) => d.value),
+          borderColor: accent,
+          backgroundColor: alpha(accent, 0.12),
+          fill: true,
+          tension: 0.25,
+          pointRadius: 0,
+          borderWidth: 2
+        }]
+      },
+      options: options(false)
+    });
+  }
+
+  const cobertura = document.getElementById("chart-cobertura");
+  if (cobertura) {
+    new Chart(cobertura, {
+      type: "line",
+      data: {
+        labels: charts.cobertura.map((d) => d.label),
+        datasets: [{
+          data: charts.cobertura.map((d) => d.value),
+          borderColor: ink,
+          backgroundColor: alpha(ink, 0.10),
+          fill: true,
+          tension: 0.25,
+          pointRadius: 0,
+          borderWidth: 2
+        }]
+      },
+      options: options(false)
+    });
+  }
+})();
+</script>
+{% endblock %}

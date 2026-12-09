@@ -1,0 +1,64 @@
+{% set band = m.band or 'na' %}
+<article class="material-card">
+  <a href="/materiais/{{ m.id }}" class="material-thumb" aria-label="Abrir material: {{ m.title }}">
+    {% if m.thumbnail_url %}
+    <img src="{{ m.thumbnail_url }}" alt="" loading="lazy">
+    {% else %}
+    <span class="material-thumb-placeholder">Miniatura indisponível</span>
+    {% endif %}
+  </a>
+  <div class="material-body">
+    <div class="material-head">
+      <a href="/materiais/{{ m.id }}" class="material-title">{{ m.title }}</a>
+      <span class="chip chip-{{ band }} shrink-0 tabular-nums">{{ m.coverage_pct }}%</span>
+    </div>
+    <p class="material-meta">
+      {{ m.source_name or 'manual' }}{% if m.published_at %} · {{ m.published_at[:10] }}{% endif %}
+      {% if m.duration_seconds %} · {{ m.duration_seconds // 60 }} min{% endif %}
+    </p>
+    <div class="material-tags">
+      {% set legenda = {'manual': 'legenda manual', 'auto': 'legenda automática', 'pasted': 'legenda colada', 'rss': 'texto do RSS'} %}
+      <span class="chip chip-na">{{ legenda.get(m.subtitle_status, m.subtitle_status) }}</span>
+      {% if m.saved %}<span class="chip chip-easy">salvo</span>{% endif %}
+    </div>
+    {% if words %}
+    <ul class="material-words">
+      {% for w in words %}
+      <li class="material-word">
+        <span class="font-jp">{{ w.display }}</span>
+        {% if w.reading %}<span class="material-reading font-jp">{{ w.reading }}</span>{% endif %}
+        <span class="material-gloss">{{ w.gloss or '' }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if rank is defined and rank %}
+    <details class="material-why">
+      <summary>por que este? · nota {{ '%.1f'|format(rank.total) }}</summary>
+      <ul>
+        {% for reason in rank.reasons %}<li>{{ reason }}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+    <form method="post" action="/materiais/{{ m.id }}/feedback" class="material-feedback">
+      <input type="hidden" name="voltar" value="/descobrir">
+      <span class="material-feedback-label">foi:</span>
+      {% for value, label in [('hard', 'difícil'), ('good', 'bom'), ('easy', 'fácil')] %}
+      <button type="submit" name="feedback" value="{{ value }}"
+        class="feedback-choice {{ 'is-selected' if m.feedback == value else '' }}">{{ label }}</button>
+      {% endfor %}
+    </form>
+    <div class="material-actions">
+      <form method="post" action="/materiais/{{ m.id }}/salvar">
+        <input type="hidden" name="voltar" value="/descobrir">
+        <button type="submit" class="btn btn-ghost">{{ 'salvo' if m.saved else 'salvar' }}</button>
+      </form>
+      <form method="post" action="/materiais/{{ m.id }}/assistido">
+        <input type="hidden" name="watched" value="{{ '0' if m.watched else '1' }}">
+        <input type="hidden" name="voltar" value="/descobrir">
+        <button type="submit" class="btn btn-ghost">{{ 'desmarcar' if m.watched else 'assistido' }}</button>
+      </form>
+      <a href="{{ m.url }}" target="_blank" rel="noreferrer" class="material-open">abrir ↗</a>
+    </div>
+  </div>
+</article>

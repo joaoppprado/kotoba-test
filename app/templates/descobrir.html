@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Descobrir{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <header class="page-heading">
+    <div>
+      <h1>Descobrir</h1>
+      <p>Encontre vídeos e textos; a cobertura ajuda a escolher quando há legenda disponível.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="/configuracoes#fontes" class="btn btn-quiet">Gerenciar fontes</a>
+      <form method="post" action="/descobrir/atualizar">
+        <button type="submit" class="btn btn-primary">Atualizar materiais</button>
+      </form>
+    </div>
+  </header>
+
+  {% set aviso = request.query_params.get('atualizado') %}
+  {% if aviso is not none %}
+  <p class="notice">
+    {{ aviso }} materiais atualizados
+    {% if request.query_params.get('erros', '0') != '0' %} · {{ request.query_params.get('erros') }} fonte(s) com erro{% endif %}.
+  </p>
+  {% endif %}
+  {% if request.query_params.get('erro') %}
+  <p class="notice notice-error" role="alert">
+    {% if request.query_params.get('erro') == 'url' %}URL inválida.
+    {% elif request.query_params.get('erro') == 'limite' %}Texto acima do limite.
+    {% else %}Informe uma URL ou um texto.{% endif %}
+  </p>
+  {% endif %}
+
+  {% if jobs.pending + jobs.running > 0 %}
+  {% set counts = jobs %}
+  <div class="mt-4" hx-get="/descobrir/progresso" hx-trigger="load, every 2s" hx-swap="innerHTML">
+    {% include "partials/progress.html" %}
+  </div>
+  {% endif %}
+
+  <details class="filter-panel" {% if request.query_params.get('fonte') or request.query_params.get('cob_min') or request.query_params.get('cob_max') or request.query_params.get('dur_max') or request.query_params.get('legenda') or request.query_params.get('salvos') or request.query_params.get('assistidos') or request.query_params.get('sem_analise') or request.query_params.get('ordem') %}open{% endif %}>
+    <summary class="filter-summary">
+      <span class="filter-summary-copy">
+        <span class="filter-title">Refinar os materiais</span>
+        <span class="filter-description">Fonte, nível, duração e outros filtros</span>
+      </span>
+      <span class="filter-toggle" aria-hidden="true"></span>
+    </summary>
+    <form method="get" action="/descobrir" class="filter-grid mt-4">
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Fonte
+        <select name="fonte" class="field">
+          <option value="">Todas as fontes</option>
+          {% for s in sources %}<option value="{{ s.id }}" {% if filters.fonte == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Cobertura mínima (%)
+        <input name="cob_min" type="number" min="0" max="100" step="1" value="{{ filters.cob_min or '' }}" class="field tabular-nums">
+      </label>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Cobertura máxima (%)
+        <input name="cob_max" type="number" min="0" max="100" step="1" value="{{ filters.cob_max or '' }}" class="field tabular-nums">
+      </label>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Duração máxima (min)
+        <input name="dur_max" type="number" min="0" step="1" value="{{ filters.dur_max or '' }}" class="field tabular-nums">
+      </label>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Legenda
+        <select name="legenda" class="field">
+          <option value="">Qualquer tipo</option>
+          {% for value, label in [('manual','manual'),('auto','automática'),('pasted','colada'),('rss','texto do RSS'),('none','sem legenda')] %}
+          <option value="{{ value }}" {% if filters.legenda == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <fieldset class="filter-options">
+        <legend>Mostrar</legend>
+        <label class="check-option"><input type="checkbox" name="salvos" value="1" {% if filters.salvos %}checked{% endif %}>Salvos</label>
+        <label class="check-option"><input type="checkbox" name="assistidos" value="1" {% if filters.assistidos %}checked{% endif %}>Assistidos</label>
+        <label class="check-option"><input type="checkbox" name="sem_analise" value="1" {% if filters.sem_analise %}checked{% endif %}>Sem análise</label>
+      </fieldset>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Ordenar por
+        <select name="ordem" class="field">
+          {% for value, label in [('ranking', 'melhor para você'), ('recent', 'mais recente'), ('coverage', 'cobertura'), ('duration', 'duração')] %}
+          <option value="{{ value }}" {% if filters.ordem == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Aplicar filtros</button>
+        <a href="/descobrir" class="btn btn-quiet">Limpar</a>
+      </div>
+    </form>
+  </details>
+
+  {% if not sources %}
+  <div class="empty-state mt-6 text-sm">
+    Você ainda não adicionou fontes. <a href="/configuracoes#fontes" class="font-semibold underline underline-offset-4">Adicionar uma fonte</a> para ver materiais aqui.
+  </div>
+  {% endif %}
+
+  <section class="mt-8" aria-labelledby="analisados">
+    <div class="section-head">
+      <h2 id="analisados">Materiais com análise</h2>
+      <span class="tabular-nums">{{ feed.analyzed|length }}</span>
+    </div>
+    {% if feed.analyzed %}
+    <div class="card-grid">
+      {% for card in feed.analyzed %}
+        {% set m = card.material %}
+        {% set words = card.words %}
+        {% set rank = card.rank %}
+        {% include "partials/material_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state mt-4 text-sm">Nenhum material corresponde a esses filtros. Ajuste os critérios ou limpe a busca.</p>
+    {% endif %}
+  </section>
+
+  <details class="disclosure">
+    <summary class="disclosure-summary">
+      <span class="disclosure-title">Sem análise</span>
+      <span class="disclosure-count">{{ feed.unanalyzed|length }} materiais</span>
+      <span class="disclosure-chevron" aria-hidden="true"></span>
+    </summary>
+    <p class="disclosure-note">A legenda não pôde ser lida. Abra um material para colar o texto manualmente.</p>
+    {% if feed.unanalyzed %}
+    <ul class="plain-list">
+      {% for m in feed.unanalyzed %}
+      <li class="plain-row">
+        <div class="plain-main">
+          <a href="/materiais/{{ m.id }}" class="plain-title">{{ m.title }}</a>
+          <p class="plain-meta">
+            {{ m.source_name or 'manual' }}{% if m.published_at %} · {{ m.published_at[:10] }}{% endif %}
+            · {% if m.subtitle_status in ('manual','auto','pasted','rss') %}legenda {{ m.subtitle_status }}{% elif m.subtitle_status == 'none' %}análise indisponível{% else %}aguardando análise{% endif %}
+          </p>
+        </div>
+        <a href="/materiais/{{ m.id }}" class="btn btn-quiet">abrir</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state mt-4 text-sm">Não há materiais sem análise neste momento.</p>
+    {% endif %}
+  </details>
+
+  <details class="disclosure">
+    <summary class="disclosure-summary">
+      <span class="disclosure-title">Adicionar um material</span>
+      <span class="disclosure-chevron" aria-hidden="true"></span>
+    </summary>
+    <p class="disclosure-note">Cole um link de vídeo, uma URL de artigo ou um trecho em japonês.</p>
+    <form method="post" action="/descobrir/manual" class="manual-form">
+      <label>URL (opcional)
+        <input name="url" class="field" placeholder="https://www.youtube.com/watch?v=...">
+      </label>
+      <label>Título (opcional)
+        <input name="titulo" class="field" placeholder="Nome para identificar o material">
+      </label>
+      <label class="manual-wide">Texto em japonês (opcional)
+        <textarea name="texto" rows="4" class="field font-jp" placeholder="Cole aqui o texto que quer analisar."></textarea>
+      </label>
+      <button type="submit" class="btn btn-quiet justify-self-start">Adicionar material</button>
+    </form>
+  </details>
+</div>
+{% endblock %}

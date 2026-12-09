@@ -1,0 +1,29 @@
+# Segredos - o .env de verdade vive fora do projeto, mas fica o cinto de seguranca
+.env
+.env.*
+!.env.example
+
+# Banco e dados locais
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Dados grandes/baixaveis da Etapa 0
+etapa0/data/JMdict_e.gz
+data/JMdict_e.gz
+
+# Artefatos de QA visual
+.impeccable/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Sistema
+Thumbs.db
+desktop.ini

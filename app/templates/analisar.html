@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Analisar{% endblock %}
+{% block content %}
+<div class="page-wrap page-wrap-wide analysis-layout">
+  <div class="analysis-main">
+    <header class="page-heading">
+      <div>
+        <h1>Analisar</h1>
+        <p>Cole um trecho em japonês para ver uma estimativa de cobertura e as palavras novas.</p>
+      </div>
+    </header>
+
+    <form class="analysis-form" method="post" action="/analisar"
+          hx-post="/analisar" hx-target="#resultado" hx-swap="innerHTML">
+      <label for="texto" class="analysis-form-title">Texto em japonês ou legenda</label>
+      <textarea id="texto" name="text" rows="8" maxlength="{{ max_chars }}"
+                class="field analysis-textarea font-jp"
+                placeholder="私は毎日日本語を勉強します。">{{ text }}</textarea>
+      <div class="analysis-form-foot">
+        <span id="contador" class="analysis-counter" aria-live="off">0 / {{ max_chars }} caracteres</span>
+        <div class="analysis-form-actions">
+          <button type="button" id="exemplo" class="btn btn-ghost">Usar exemplo</button>
+          <button type="submit" class="btn btn-primary">Analisar</button>
+        </div>
+      </div>
+    </form>
+
+    <div id="resultado" class="analysis-result" aria-live="polite" aria-atomic="false">
+      {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+      {% if result %}{% include "partials/analysis_result.html" %}{% elif not error %}
+      <p class="analysis-placeholder">A cobertura, o texto marcado e as palavras novas aparecem aqui.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <aside class="history-panel" aria-labelledby="historico-titulo">
+    <div id="historico">
+      <div class="history-head">
+        <div>
+          <h2 id="historico-titulo">Histórico</h2>
+          <p>Análises recentes</p>
+        </div>
+        <span class="history-count">{{ history|length }}</span>
+      </div>
+      {% if history %}
+      <ul class="history-list">
+        {% for h in history %}
+        <li>
+          <a href="/analisar/historico/{{ h.id }}" class="history-row">
+            <span class="history-preview font-jp">{{ h.preview }}</span>
+            <span class="history-meta">
+              <time datetime="{{ h.created_at }}">{{ h.created_at[:10] }}</time>
+              <span class="tabular-nums">{{ h.coverage if h.coverage is not none else 'n/d' }}%</span>
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="history-empty">Nada analisado ainda. Cole um texto ao lado para começar.</p>
+      {% endif %}
+    </div>
+    <p class="history-note">A cobertura é uma estimativa baseada nas listas que você conectou.</p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const texto = document.getElementById('texto');
+  const contador = document.getElementById('contador');
+  const exemplo = document.getElementById('exemplo');
+  const update = () => {
+    contador.textContent = texto.value.length.toLocaleString('pt-BR') + ' / ' + texto.maxLength.toLocaleString('pt-BR') + ' caracteres';
+  };
+  texto.addEventListener('input', update);
+  exemplo.addEventListener('click', () => {
+    texto.value = '私は毎日日本語を勉強します。';
+    update();
+    texto.focus();
+  });
+  update();
+</script>
+{% endblock %}
