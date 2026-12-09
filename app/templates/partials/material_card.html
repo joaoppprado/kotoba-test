@@ -32,7 +32,23 @@
       {% endfor %}
     </ul>
     {% endif %}
-    <div class="mt-auto flex flex-wrap items-center gap-1 pt-4">
+    {% if rank is defined and rank %}
+    <details class="mt-2 text-[11px] leading-5 text-muted dark:text-night-muted">
+      <summary class="cursor-pointer select-none">por que este? · nota {{ '%.1f'|format(rank.total) }}</summary>
+      <ul class="mt-1 space-y-0.5">
+        {% for reason in rank.reasons %}<li>{{ reason }}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+    <form method="post" action="/materiais/{{ m.id }}/feedback" class="mt-3 flex flex-wrap items-center gap-1 text-[11px]">
+      <input type="hidden" name="voltar" value="/descobrir">
+      <span class="text-muted dark:text-night-muted">foi:</span>
+      {% for value, label in [('hard', 'difícil'), ('good', 'bom'), ('easy', 'fácil')] %}
+      <button type="submit" name="feedback" value="{{ value }}"
+        class="rounded-full border px-2 py-0.5 {{ 'border-accent text-accent' if m.feedback == value else 'border-line text-muted hover:text-ink dark:border-night-line dark:text-night-muted dark:hover:text-night-ink' }}">{{ label }}</button>
+      {% endfor %}
+    </form>
+    <div class="mt-3 flex flex-wrap items-center gap-1">
       <form method="post" action="/materiais/{{ m.id }}/salvar">
         <input type="hidden" name="voltar" value="/descobrir">
         <button type="submit" class="btn btn-ghost">{{ 'salvo' if m.saved else 'salvar' }}</button>

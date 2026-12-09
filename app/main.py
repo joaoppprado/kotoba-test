@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sudachipy import dictionary as sudachi_dictionary
 
-from . import config, db, discovery, progress, renshuu, service, wanikani
+from . import config, db, discovery, progress, ranking, renshuu, service, wanikani, youtube
 from .analyze import analyze_text
 from .dictionary import Lookup, NullDictionary, open_dictionary
 from .jobs import run_jobs
@@ -21,6 +21,7 @@ from .knowledge import Knowledge
 from .renshuu import RenshuuClient, RenshuuError, RenshuuStatus
 from .subtitles import SubtitleUnavailable
 from .wanikani import WaniKaniClient, WaniKaniError, WaniKaniStatus
+from .youtube import YouTubeError
 
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -203,6 +204,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             "salvos": q.get("salvos") == "1",
             "assistidos": q.get("assistidos") == "1",
             "sem_analise": q.get("sem_analise") == "1",
+            "ordem": q.get("ordem") or "ranking",
         }
         cards = discovery.feed(
             conn,
@@ -214,12 +216,16 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             saved=filters["salvos"],
             watched=filters["assistidos"],
             no_analysis=filters["sem_analise"],
+            band_limits=band_limits(request),
+            sort=filters["ordem"],
         )
         return templates.TemplateResponse(
             request=request, name="descobrir.html",
             context=base_ctx(
                 request, "descobrir", feed=cards, sources=discovery.list_sources(conn),
                 jobs=discovery.job_counts(conn), filters=filters,
+                youtube_key=bool(os.environ.get("YOUTUBE_API_KEY", "").strip()),
+                busca=q.get("busca"), busca_n=q.get("n"),
             ),
         )
 
@@ -539,6 +545,34 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             response.headers["HX-Refresh"] = "true"
         return response
 
+    @app.post("/descobrir/buscar")
+    def descobrir_buscar(
+        request: Request, background: BackgroundTasks, q: str = Form(""),
+        conn: sqlite3.Connection = Depends(get_conn),
+    ):
+        key = os.environ.get("YOUTUBE_API_KEY", "").strip()
+        try:
+            results = youtube.search(conn, q, request.app.state.http, key)
+        except YouTubeError as exc:
+            return RedirectResponse(f"/descobrir?busca={exc.code}", status_code=303)
+        for result in results:
+            discovery.upsert_material(
+                conn, None, "video",
+                {
+                    "url": f"https://www.youtube.com/watch?v={result['video_id']}",
+                    "external_id": result["video_id"],
+                    "title": result["title"],
+                    "author": result["channel"],
+                    "thumbnail": result["thumbnail"],
+                    "published_at": result["published_at"],
+                    "duration": result["duration"],
+                    "text": "",
+                },
+            )
+        conn.commit()
+        schedule_jobs(request, background, discovery.enqueue_analysis(conn))
+        return RedirectResponse(f"/descobrir?busca=ok&n={len(results)}", status_code=303)
+
     @app.post("/descobrir/manual")
     def descobrir_manual(
         request: Request, background: BackgroundTasks, url: str = Form(""), texto: str = Form(""),
@@ -600,11 +634,17 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             else:
                 service.save_analysis(conn, result, material_id)
             data = discovery.material_detail(conn, material_id)
+        rank = None
+        if data["analysis"]:
+            rank = ranking.score(
+                conn, data["material"], data["analysis"]["id"],
+                data["analysis"]["coverage_pct"], band_limits(request),
+            )
         return templates.TemplateResponse(
             request=request, name="material.html",
             context=base_ctx(
                 request, "descobrir", **data, erro=request.query_params.get("erro"),
-                max_chars=config.MAX_TEXT_CHARS,
+                max_chars=config.MAX_TEXT_CHARS, rank=rank,
             ),
         )
 
@@ -622,6 +662,24 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         conn: sqlite3.Connection = Depends(get_conn),
     ):
         discovery.mark_watched(conn, material_id, watched == "1")
+        return RedirectResponse(safe_back(voltar), status_code=303)
+
+    @app.post("/materiais/{material_id}/feedback")
+    def material_feedback(
+        material_id: int, feedback: str = Form(...), voltar: str = Form("/descobrir"),
+        conn: sqlite3.Connection = Depends(get_conn),
+    ):
+        row = conn.execute("SELECT feedback FROM materials WHERE id = ?", (material_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Material não encontrado.")
+        if feedback not in ("hard", "good", "easy"):
+            return RedirectResponse(safe_back(voltar), status_code=303)
+        new_value = None if row["feedback"] == feedback else feedback
+        conn.execute(
+            "UPDATE materials SET feedback = ?, updated_at = ? WHERE id = ?",
+            (new_value, db.now_iso(), material_id),
+        )
+        conn.commit()
         return RedirectResponse(safe_back(voltar), status_code=303)
 
     @app.post("/materiais/{material_id}/legenda")

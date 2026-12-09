@@ -32,6 +32,30 @@
   </p>
   {% endif %}
 
+  {% if busca %}
+  <p class="mt-4 text-sm {% if busca in ('quota', 'chave', 'network', 'http') %}text-accent{% else %}text-muted dark:text-night-muted{% endif %}">
+    {% if busca == 'ok' %}{{ busca_n }} resultado(s) adicionados; a análise roda em segundo plano.
+    {% elif busca == 'sem_chave' %}Adicione <code>YOUTUBE_API_KEY</code> ao <code>.env</code> para buscar no YouTube.
+    {% elif busca == 'vazia' %}Digite um tema para buscar.
+    {% elif busca == 'quota' %}A cota diária do YouTube acabou. Os resultados em cache continuam.
+    {% elif busca == 'chave' %}Chave da YouTube API inválida. Confira o <code>.env</code>.
+    {% else %}Não consegui falar com o YouTube agora.
+    {% endif %}
+  </p>
+  {% endif %}
+
+  <div class="mt-4 flex flex-wrap items-end gap-2 border-y border-line py-3 dark:border-night-line">
+    <form method="post" action="/descobrir/buscar" class="flex flex-1 flex-wrap items-end gap-2">
+      <label class="min-w-[14rem] flex-1 text-sm">buscar no YouTube
+        <input name="q" class="field mt-1" placeholder="ex.: japonês para iniciantes, vlog, culinária" {% if not youtube_key %}disabled{% endif %}>
+      </label>
+      <button type="submit" class="btn btn-quiet" {% if not youtube_key %}disabled{% endif %}>Buscar</button>
+    </form>
+    {% if not youtube_key %}
+    <p class="text-xs text-muted dark:text-night-muted">Sem chave da API: a busca fica desligada.</p>
+    {% endif %}
+  </div>
+
   {% if jobs.pending + jobs.running > 0 %}
   {% set counts = jobs %}
   <div class="mt-4" hx-get="/descobrir/progresso" hx-trigger="load, every 2s" hx-swap="innerHTML">
@@ -66,6 +90,13 @@
     <label class="flex items-center gap-1.5 py-2"><input type="checkbox" name="salvos" value="1" {% if filters.salvos %}checked{% endif %}> salvos</label>
     <label class="flex items-center gap-1.5 py-2"><input type="checkbox" name="assistidos" value="1" {% if filters.assistidos %}checked{% endif %}> assistidos</label>
     <label class="flex items-center gap-1.5 py-2"><input type="checkbox" name="sem_analise" value="1" {% if filters.sem_analise %}checked{% endif %}> sem análise</label>
+    <label class="flex flex-col gap-1">ordem
+      <select name="ordem" class="field py-1.5">
+        {% for value, label in [('ranking', 'ranking'), ('recent', 'mais recente'), ('coverage', 'cobertura'), ('duration', 'duração')] %}
+        <option value="{{ value }}" {% if filters.ordem == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
     <button type="submit" class="btn btn-quiet">Filtrar</button>
     <a href="/descobrir" class="btn btn-ghost">limpar</a>
   </form>
@@ -87,6 +118,7 @@
       {% for card in feed.analyzed %}
         {% set m = card.material %}
         {% set words = card.words %}
+        {% set rank = card.rank %}
         {% include "partials/material_card.html" %}
       {% endfor %}
     </div>

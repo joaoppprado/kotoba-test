@@ -40,6 +40,24 @@
     {% endif %}
   </div>
 
+  {% if rank %}
+  <details class="mt-3 text-xs leading-5 text-muted dark:text-night-muted">
+    <summary class="cursor-pointer select-none">por que este? · nota {{ '%.1f'|format(rank.total) }}</summary>
+    <ul class="mt-1 space-y-0.5">
+      {% for reason in rank.reasons %}<li>{{ reason }}</li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  <form method="post" action="/materiais/{{ material.id }}/feedback" class="mt-4 flex flex-wrap items-center gap-1 text-xs">
+    <input type="hidden" name="voltar" value="/materiais/{{ material.id }}">
+    <span class="text-muted dark:text-night-muted">foi:</span>
+    {% for value, label in [('hard', 'difícil'), ('good', 'bom'), ('easy', 'fácil')] %}
+    <button type="submit" name="feedback" value="{{ value }}"
+      class="rounded-full border px-2 py-0.5 {{ 'border-accent text-accent' if material.feedback == value else 'border-line text-muted hover:text-ink dark:border-night-line dark:text-night-muted dark:hover:text-night-ink' }}">{{ label }}</button>
+    {% endfor %}
+  </form>
+
   {% if erro %}
   <p class="mt-4 text-sm text-accent">
     {% if erro == 'vazio' %}Cole algum texto para analisar.{% elif erro == 'limite' %}Texto acima do limite.{% else %}Não deu para salvar.{% endif %}

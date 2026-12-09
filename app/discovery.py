@@ -11,6 +11,8 @@ from pathlib import Path
 import feedparser
 import httpx
 
+from . import ranking
+
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) kotoba/0.1"
 MAX_ITEMS = 12
 NS = {
@@ -162,18 +164,20 @@ def upsert_material(conn: sqlite3.Connection, source_id: int | None, kind: str,
     conn.execute(
         """
         INSERT INTO materials (source_id, kind, url, external_id, title, author, thumbnail_url,
-            published_at, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            duration_seconds, published_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(url) DO UPDATE SET
             title = excluded.title,
             author = COALESCE(excluded.author, materials.author),
             thumbnail_url = COALESCE(excluded.thumbnail_url, materials.thumbnail_url),
+            duration_seconds = COALESCE(excluded.duration_seconds, materials.duration_seconds),
             published_at = COALESCE(excluded.published_at, materials.published_at),
             source_id = COALESCE(excluded.source_id, materials.source_id),
             updated_at = excluded.updated_at
         """,
         (source_id, kind, item["url"], item.get("external_id"), item["title"],
-         item.get("author"), item.get("thumbnail"), item.get("published_at"), now, now),
+         item.get("author"), item.get("thumbnail"), item.get("duration"),
+         item.get("published_at"), now, now),
     )
     row = conn.execute("SELECT id FROM materials WHERE url = ?", (item["url"],)).fetchone()
     material_id = int(row["id"])
@@ -301,7 +305,8 @@ def top_words(conn: sqlite3.Connection, analysis_id: int, limit: int = 3) -> lis
 def feed(conn: sqlite3.Connection, *, source_id: int | None = None,
          coverage_min: float | None = None, coverage_max: float | None = None,
          duration_max: int | None = None, subtitle: str | None = None,
-         saved: bool = False, watched: bool = False, no_analysis: bool = False) -> dict:
+         saved: bool = False, watched: bool = False, no_analysis: bool = False,
+         band_limits: tuple[float, float] = (88.0, 96.0), sort: str = "ranking") -> dict:
     clauses = ["m.watched = ?"]
     params: list = [1 if watched else 0]
     if source_id:
@@ -342,7 +347,27 @@ def feed(conn: sqlite3.Connection, *, source_id: int | None = None,
             analysis_params,
         ).fetchall()
         for row in rows:
-            analyzed.append({"material": row, "words": top_words(conn, row["analysis_id"])})
+            analyzed.append({
+                "material": row,
+                "words": top_words(conn, row["analysis_id"]),
+                "rank": ranking.score(
+                    conn, row, row["analysis_id"], row["coverage_pct"], band_limits
+                ),
+            })
+        if sort == "ranking":
+            analyzed.sort(key=lambda c: c["material"]["published_at"] or "", reverse=True)
+            analyzed.sort(key=lambda c: (
+                c["material"]["duration_seconds"]
+                if c["material"]["duration_seconds"] is not None else 10**9
+            ))
+            analyzed.sort(key=lambda c: -c["rank"]["total"])
+        elif sort == "coverage":
+            analyzed.sort(key=lambda c: -(c["coverage_pct"] or 0))
+        elif sort == "duration":
+            analyzed.sort(key=lambda c: (
+                c["material"]["duration_seconds"]
+                if c["material"]["duration_seconds"] is not None else 10**9
+            ))
 
     unanalyzed = []
     rows = conn.execute(

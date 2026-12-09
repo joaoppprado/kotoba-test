@@ -194,6 +194,13 @@ CREATE TABLE IF NOT EXISTS renshuu_terms_cache (
     updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS api_cache (
+    cache_key TEXT PRIMARY KEY,
+    payload TEXT NOT NULL,
+    fetched_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_materials_source ON materials(source_id);
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 """

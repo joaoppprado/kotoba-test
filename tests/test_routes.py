@@ -523,3 +523,60 @@ def test_renshuu_auth_error(client):
     client.app.state.renshuu = BadRenshuu()
     response = client.post("/configuracoes/renshuu/sincronizar", follow_redirects=True)
     assert "Chave inválida" in response.text
+
+
+def test_busca_youtube_sem_chave(client, monkeypatch):
+    monkeypatch.delenv("YOUTUBE_API_KEY", raising=False)
+    page = client.get("/descobrir").text
+    assert "Sem chave da API" in page
+    response = client.post("/descobrir/buscar", data={"q": "japonês"}, follow_redirects=True)
+    assert "Adicione" in response.text and "YOUTUBE_API_KEY" in response.text
+
+
+def test_busca_youtube_com_mock(client, app, monkeypatch):
+    monkeypatch.setenv("YOUTUBE_API_KEY", "chave-falsa")
+    client.app.state.job_runner = lambda *args, **kwargs: None
+
+    def handler(request):
+        if request.url.path.endswith("/search"):
+            return httpx.Response(200, json={"items": [
+                {"id": {"videoId": "aaaaaaaaaaa"}, "snippet": {
+                    "title": "Vídeo A", "channelTitle": "Canal",
+                    "publishedAt": "2026-12-01T10:00:00Z",
+                    "thumbnails": {"high": {"url": "https://img/a.jpg"}}}},
+                {"id": {"videoId": "bbbbbbbbbbb"}, "snippet": {
+                    "title": "Vídeo B", "channelTitle": "Canal",
+                    "publishedAt": "2026-12-02T10:00:00Z",
+                    "thumbnails": {}}},
+            ]})
+        if request.url.path.endswith("/videos"):
+            return httpx.Response(200, json={"items": [
+                {"id": "aaaaaaaaaaa", "contentDetails": {"duration": "PT10M5S"}},
+                {"id": "bbbbbbbbbbb", "contentDetails": {"duration": "PT2M"}},
+            ]})
+        return httpx.Response(404)
+
+    client.app.state.http = httpx.Client(transport=httpx.MockTransport(handler))
+    response = client.post("/descobrir/buscar", data={"q": "japonês"}, follow_redirects=True)
+    assert "2 resultado(s) adicionados" in response.text
+    conn = sqlite3.connect(app.state.paths.real_db)
+    assert conn.execute("SELECT COUNT(*) FROM materials").fetchone()[0] == 2
+    assert conn.execute("SELECT duration_seconds FROM materials WHERE title='Vídeo A'").fetchone()[0] == 605
+    assert conn.execute("SELECT COUNT(*) FROM jobs WHERE status='pending'").fetchone()[0] == 2
+
+
+def test_feedback_muda_ordem(client, app):
+    from app import discovery
+
+    client.post("/descobrir/manual", data={"texto": T1, "titulo": "Mat A"})
+    client.post("/descobrir/manual", data={"texto": T2, "titulo": "Mat B"})
+    conn = sqlite3.connect(app.state.paths.real_db)
+    conn.row_factory = sqlite3.Row
+    mid = conn.execute("SELECT id FROM materials WHERE title='Mat B'").fetchone()[0]
+    before = [c["material"]["title"] for c in discovery.feed(conn)["analyzed"]]
+    assert before == ["Mat B", "Mat A"]
+    client.post(f"/materiais/{mid}/feedback", data={"feedback": "hard", "voltar": "/descobrir"})
+    after = [c["material"]["title"] for c in discovery.feed(conn)["analyzed"]]
+    assert after == ["Mat A", "Mat B"]
+    assert conn.execute("SELECT feedback FROM materials WHERE id=?", (mid,)).fetchone()[0] == "hard"
+    conn.close()
