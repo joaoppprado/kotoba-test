@@ -13,11 +13,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sudachipy import dictionary as sudachi_dictionary
 
-from . import config, db, discovery, progress, service
+from . import config, db, discovery, progress, renshuu, service, wanikani
 from .analyze import analyze_text
 from .dictionary import Lookup, NullDictionary, open_dictionary
 from .jobs import run_jobs
 from .knowledge import Knowledge
+from .renshuu import RenshuuClient, RenshuuError, RenshuuStatus
 from .subtitles import SubtitleUnavailable
 from .wanikani import WaniKaniClient, WaniKaniError, WaniKaniStatus
 
@@ -36,7 +37,8 @@ def pt_date(day: date) -> str:
 
 def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = None,
                tokenizer=None, base_terms: set[str] | None = None,
-               wanikani_client=None, job_runner=None, http_client: httpx.Client | None = None) -> FastAPI:
+               wanikani_client=None, renshuu_client=None, job_runner=None,
+               http_client: httpx.Client | None = None) -> FastAPI:
     paths = paths or config.AppPaths()
     real_conn = db.connect(paths.real_db)
     db.init_db(real_conn)
@@ -56,6 +58,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
     app.state.tokenizer = tok
     app.state.base_terms = base
     app.state.wanikani = wanikani_client
+    app.state.renshuu = renshuu_client
     app.state.job_runner = job_runner or run_jobs
     app.state.http = http_client or httpx.Client(timeout=30)
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
@@ -81,6 +84,11 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         if request.app.state.wanikani is not None:
             return request.app.state.wanikani
         return WaniKaniClient(os.environ.get("WANIKANI_TOKEN", ""))
+
+    def rs(request: Request):
+        if request.app.state.renshuu is not None:
+            return request.app.state.renshuu
+        return RenshuuClient(os.environ.get("RENSHUU_API_KEY", ""))
 
     def content_path(request: Request) -> Path:
         return request.app.state.paths.demo_db if demo_on(request) else request.app.state.paths.real_db
@@ -149,6 +157,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
                 min_date=(today - timedelta(days=30)).isoformat(),
                 erro=request.query_params.get("erro"),
                 wanikani=WaniKaniStatus.from_db(conn, wk(request).configured),
+                renshuu=RenshuuStatus.from_db(conn, rs(request).configured),
             ),
         )
 
@@ -324,6 +333,10 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
                 band_max=db.get_setting(request.app.state.real_conn, "band_max", "96"),
                 weekly_goal=db.get_setting(request.app.state.real_conn, "weekly_goal", "150"),
                 wanikani=WaniKaniStatus.from_db(conn, wk(request).configured),
+                renshuu=RenshuuStatus.from_db(conn, rs(request).configured),
+                renshuu_terms=conn.execute(
+                    "SELECT COUNT(*) AS n FROM renshuu_terms_cache"
+                ).fetchone()["n"],
                 wanikani_guru=conn.execute(
                     "SELECT COUNT(*) AS n FROM word_knowledge WHERE origin='wanikani' AND status='known'"
                 ).fetchone()["n"],
@@ -442,6 +455,66 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         db.set_setting(conn, "wanikani_enabled", "0")
         db.set_setting(conn, "wanikani_last_error", "")
         return RedirectResponse("/configuracoes?wanikani=desconectado", status_code=303)
+
+    @app.post("/configuracoes/renshuu/testar")
+    def renshuu_testar(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        client = rs(request)
+        if not client.configured:
+            return RedirectResponse("/configuracoes?renshuu=sem_token", status_code=303)
+        try:
+            client.test_connection()
+        except RenshuuError as exc:
+            db.set_setting(conn, "renshuu_last_error", exc.code)
+            return RedirectResponse(f"/configuracoes?renshuu={exc.code}", status_code=303)
+        db.set_setting(conn, "renshuu_last_error", "")
+        return RedirectResponse("/configuracoes?renshuu=testado", status_code=303)
+
+    @app.post("/configuracoes/renshuu/sincronizar")
+    def renshuu_sincronizar(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        client = rs(request)
+        if not client.configured:
+            return RedirectResponse("/configuracoes?renshuu=sem_token", status_code=303)
+        threshold = int(
+            db.get_setting(request.app.state.real_conn, "renshuu_mastery", "70") or 70
+        )
+        try:
+            client.sync(conn, threshold)
+        except RenshuuError as exc:
+            db.set_setting(conn, "renshuu_last_error", exc.code)
+            return RedirectResponse(f"/configuracoes?renshuu={exc.code}", status_code=303)
+        return RedirectResponse("/configuracoes?renshuu=ok", status_code=303)
+
+    @app.post("/configuracoes/renshuu/desconectar")
+    def renshuu_desconectar(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        now = db.now_iso()
+        for row in conn.execute(
+            "SELECT lemma_norm FROM word_knowledge WHERE origin = 'renshuu'"
+        ).fetchall():
+            conn.execute(
+                "INSERT INTO knowledge_events (lemma_norm, status, origin, created_at) "
+                "VALUES (?, 'removed', 'renshuu', ?)",
+                (row["lemma_norm"], now),
+            )
+        conn.execute("DELETE FROM word_knowledge WHERE origin = 'renshuu'")
+        try:
+            wanikani.rebuild_known_words(conn, now)
+        except sqlite3.Error:
+            pass
+        conn.commit()
+        db.set_setting(conn, "renshuu_enabled", "0")
+        db.set_setting(conn, "renshuu_last_error", "")
+        return RedirectResponse("/configuracoes?renshuu=desconectado", status_code=303)
+
+    @app.post("/configuracoes/renshuu/limiar")
+    def renshuu_limiar(
+        request: Request, mastery: int = Form(...), conn: sqlite3.Connection = Depends(get_conn)
+    ):
+        if not 0 <= mastery <= 100:
+            return RedirectResponse("/configuracoes?renshuu=limiar_invalido", status_code=303)
+        db.set_setting(request.app.state.real_conn, "renshuu_mastery", str(mastery))
+        renshuu.rebuild_knowledge(conn, mastery)
+        conn.commit()
+        return RedirectResponse("/configuracoes?renshuu=limiar", status_code=303)
 
     @app.post("/descobrir/atualizar")
     def descobrir_atualizar(

@@ -155,6 +155,45 @@ CREATE TABLE IF NOT EXISTS study_logs (
 
 CREATE INDEX IF NOT EXISTS idx_study_logs_date ON study_logs(date);
 
+CREATE TABLE IF NOT EXISTS renshuu_profile_cache (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    fetched_at TEXT NOT NULL,
+    today_all INTEGER,
+    today_vocab INTEGER,
+    today_grammar INTEGER,
+    today_kanji INTEGER,
+    today_sent INTEGER,
+    total_studied INTEGER,
+    streak_days INTEGER,
+    level_progress_json TEXT,
+    raw_json TEXT
+);
+
+CREATE TABLE IF NOT EXISTS renshuu_usage_cache (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    fetched_at TEXT NOT NULL,
+    calls_today INTEGER NOT NULL,
+    daily_allowance INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS renshuu_schedule_cache (
+    schedule_id INTEGER PRIMARY KEY,
+    name TEXT,
+    booktype TEXT,
+    reviews_today INTEGER NOT NULL DEFAULT 0,
+    new_today INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS renshuu_terms_cache (
+    term_id INTEGER PRIMARY KEY,
+    kanji TEXT,
+    hiragana TEXT,
+    mastery INTEGER NOT NULL,
+    term_type TEXT,
+    updated_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_materials_source ON materials(source_id);
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 """

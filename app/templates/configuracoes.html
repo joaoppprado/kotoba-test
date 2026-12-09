@@ -87,6 +87,23 @@
         </p>
         {% endif %}
 
+        {% set rs_msg = request.query_params.get('renshuu') %}
+        {% if rs_msg %}
+        <p class="mb-4 text-sm leading-6 {% if rs_msg in ('auth', 'rate', 'server', 'network', 'http', 'local', 'pro', 'limiar_invalido') %}text-accent{% else %}text-muted dark:text-night-muted{% endif %}">
+          {% if rs_msg == 'ok' %}Renshuu sincronizado.
+          {% elif rs_msg == 'testado' %}Chave válida.
+          {% elif rs_msg == 'desconectado' %}Renshuu desconectado; as palavras dele saíram do cálculo.
+          {% elif rs_msg == 'limiar' %}Limiar salvo e recalculado a partir do cache.
+          {% elif rs_msg == 'limiar_invalido' %}Use um limiar entre 0 e 100.
+          {% elif rs_msg == 'sem_token' %}Nenhuma chave configurada no <code>.env</code>.
+          {% elif rs_msg == 'auth' %}Chave inválida. Edite o <code>.env</code> e reinicie o app.
+          {% elif rs_msg == 'pro' %}Esse recurso exige Renshuu Pro.
+          {% elif rs_msg == 'rate' %}Limite diário do Renshuu atingido; tente de novo depois.
+          {% else %}Não consegui falar com o Renshuu agora. Os dados em cache continuam.
+          {% endif %}
+        </p>
+        {% endif %}
+
         <div class="border-y border-line py-4 dark:border-night-line">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
@@ -124,6 +141,52 @@
               {% endif %}
             </div>
           </div>
+        </div>
+
+        <div class="mt-4 border-y border-line py-4 dark:border-night-line">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="flex flex-wrap items-center gap-2 font-medium">
+                Renshuu
+                <span class="chip chip-{{ renshuu.tone }}">{{ renshuu.label }}</span>
+              </p>
+              <p class="mt-1 text-sm text-muted dark:text-night-muted">
+                {% if renshuu.today_all is not none %}hoje {{ renshuu.today_all }} · total {{ renshuu.total }} · streak {{ renshuu.streak }} · {% endif %}
+                {{ renshuu_terms }} termos no cache
+                {% if renshuu.last_sync %}· sincronizado {{ renshuu.last_sync[:16]|replace('T', ' ') }}{% endif %}
+              </p>
+              {% if renshuu.has_cache %}
+              <p class="mt-1 text-sm text-muted dark:text-night-muted">Revisões {{ renshuu.reviews }} · novas {{ renshuu.new }} · API {{ renshuu.calls_today }}/{{ renshuu.daily_allowance }}</p>
+              {% endif %}
+              {% if renshuu.error %}
+              {% set rs_err = {'auth': 'chave inválida', 'rate': 'limite atingido', 'server': 'Renshuu fora do ar', 'network': 'sem conexão', 'http': 'resposta inesperada', 'local': 'erro ao salvar localmente', 'pro': 'recurso Pro'}.get(renshuu.error, renshuu.error) %}
+              <p class="mt-1 text-sm text-accent">Último erro: {{ rs_err }}. Os dados em cache foram preservados.</p>
+              {% endif %}
+              {% if not renshuu.configured %}
+              <p class="mt-1 text-sm text-muted dark:text-night-muted">Adicione <code>RENSHUU_API_KEY</code> ao <code>.env</code> e reinicie o app.</p>
+              {% endif %}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <form method="post" action="/configuracoes/renshuu/testar">
+                <button type="submit" class="btn btn-ghost" {% if not renshuu.configured %}disabled{% endif %}>Testar</button>
+              </form>
+              <form method="post" action="/configuracoes/renshuu/sincronizar">
+                <button type="submit" class="btn btn-quiet" {% if not renshuu.configured %}disabled{% endif %}>Sincronizar</button>
+              </form>
+              {% if renshuu.enabled and renshuu.has_cache %}
+              <form method="post" action="/configuracoes/renshuu/desconectar">
+                <button type="submit" class="btn btn-ghost">Desconectar</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+          <form method="post" action="/configuracoes/renshuu/limiar" class="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3 dark:border-night-line">
+            <label class="text-sm">limiar de domínio (%)
+              <input type="number" name="mastery" min="0" max="100" step="5" value="{{ renshuu.mastery }}" class="field mt-1 w-20 tabular-nums">
+            </label>
+            <button type="submit" class="btn btn-quiet">Salvar e recalcular</button>
+            <span class="text-xs text-muted dark:text-night-muted">Recalcula do cache, sem chamar a API.</span>
+          </form>
         </div>
       </div>
     </section>

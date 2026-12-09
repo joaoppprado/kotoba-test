@@ -433,3 +433,93 @@ def test_hoje_graficos_com_dados(client, app):
     page = client.get("/").text
     for chart in ("tempo", "vocab", "cobertura"):
         assert f'id="chart-{chart}"' in page
+
+
+class FakeRenshuu:
+    configured = True
+
+    def test_connection(self):
+        return {"today": 5, "total": 314, "usage": {}}
+
+    def sync(self, conn, threshold):
+        from app import db, renshuu
+
+        now = db.now_iso()
+        conn.execute(
+            "INSERT OR REPLACE INTO renshuu_profile_cache (id, fetched_at, today_all, total_studied, streak_days) "
+            "VALUES (1, ?, 5, 314, 3)",
+            (now,),
+        )
+        conn.execute(
+            "INSERT OR REPLACE INTO renshuu_usage_cache (id, fetched_at, calls_today, daily_allowance) "
+            "VALUES (1, ?, 10, 500)",
+            (now,),
+        )
+        conn.execute(
+            "INSERT OR REPLACE INTO renshuu_schedule_cache (schedule_id, name, booktype, reviews_today, new_today, updated_at) "
+            "VALUES (1, 'Vocab', 'vocab', 12, 2, ?)",
+            (now,),
+        )
+        conn.executemany(
+            "INSERT OR REPLACE INTO renshuu_terms_cache (term_id, kanji, hiragana, mastery, term_type, updated_at) "
+            "VALUES (?, ?, ?, ?, 'vocab', ?)",
+            [(1, "猫", "ねこ", 90, now), (2, "犬", "いぬ", 40, now)],
+        )
+        renshuu.rebuild_knowledge(conn, threshold, now)
+        for key, value in {
+            "renshuu_last_sync": now,
+            "renshuu_last_error": "",
+            "renshuu_enabled": "1",
+        }.items():
+            db.set_setting(conn, key, value)
+        conn.commit()
+        return {"known": 1}
+
+
+class BadRenshuu:
+    configured = True
+
+    def test_connection(self):
+        from app.renshuu import RenshuuError
+
+        raise RenshuuError("auth", "Chave inválida.")
+
+    def sync(self, conn, threshold):
+        from app.renshuu import RenshuuError
+
+        raise RenshuuError("auth", "Chave inválida.")
+
+
+def test_renshuu_sem_token(client, monkeypatch):
+    monkeypatch.delenv("RENSHUU_API_KEY", raising=False)
+    assert "Renshuu" in client.get("/configuracoes").text
+    response = client.post("/configuracoes/renshuu/sincronizar", follow_redirects=True)
+    assert "Nenhuma chave configurada" in response.text
+
+
+def test_renshuu_sync_threshold_disconnect(client, app):
+    client.app.state.renshuu = FakeRenshuu()
+    response = client.post("/configuracoes/renshuu/sincronizar", follow_redirects=True)
+    assert "Renshuu sincronizado" in response.text
+    assert "conectado" in response.text
+    assert "hoje 5 · total 314" in client.get("/").text
+
+    client.post("/configuracoes/renshuu/limiar", data={"mastery": 30}, follow_redirects=True)
+    conn = sqlite3.connect(app.state.paths.real_db)
+    known = {
+        row[0] for row in conn.execute("SELECT lemma_norm FROM word_knowledge WHERE origin = 'renshuu'")
+    }
+    assert known == {"猫", "犬"}
+    conn.close()
+
+    client.post("/configuracoes/renshuu/desconectar", follow_redirects=True)
+    conn = sqlite3.connect(app.state.paths.real_db)
+    assert conn.execute("SELECT COUNT(*) FROM word_knowledge WHERE origin = 'renshuu'").fetchone()[0] == 0
+    conn.close()
+    assert "desconectado" in client.get("/configuracoes").text
+
+
+def test_renshuu_auth_error(client):
+    client.app.state.renshuu = BadRenshuu()
+    response = client.post("/configuracoes/renshuu/sincronizar", follow_redirects=True)
+    assert "Chave inválida" in response.text
