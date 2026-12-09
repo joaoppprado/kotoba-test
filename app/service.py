@@ -168,6 +168,16 @@ def knowledge_list(conn: sqlite3.Connection, status: str) -> list[sqlite3.Row]:
     ).fetchall()
 
 
+def knowledge_page(
+    conn: sqlite3.Connection, status: str, limit: int = 10, offset: int = 0
+) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT lemma_norm, display, reading, origin, updated_at FROM word_knowledge "
+        "WHERE status = ? ORDER BY updated_at DESC, display LIMIT ? OFFSET ?",
+        (status, limit, offset),
+    ).fetchall()
+
+
 def knowledge_count(conn: sqlite3.Connection, status: str) -> int:
     row = conn.execute("SELECT COUNT(*) AS n FROM word_knowledge WHERE status = ?", (status,)).fetchone()
     return int(row["n"])

@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sudachipy import dictionary as sudachi_dictionary
 
-from . import config, db, discovery, progress, ranking, renshuu, service, wanikani, youtube
+from . import config, db, discovery, progress, ranking, renshuu, service, wanikani
 from .analyze import analyze_text
 from .dictionary import Lookup, NullDictionary, open_dictionary
 from .jobs import run_jobs
@@ -21,7 +21,6 @@ from .knowledge import Knowledge
 from .renshuu import RenshuuClient, RenshuuError, RenshuuStatus
 from .subtitles import SubtitleUnavailable
 from .wanikani import WaniKaniClient, WaniKaniError, WaniKaniStatus
-from .youtube import YouTubeError
 
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -224,8 +223,6 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             context=base_ctx(
                 request, "descobrir", feed=cards, sources=discovery.list_sources(conn),
                 jobs=discovery.job_counts(conn), filters=filters,
-                youtube_key=bool(os.environ.get("YOUTUBE_API_KEY", "").strip()),
-                busca=q.get("busca"), busca_n=q.get("n"),
             ),
         )
 
@@ -327,12 +324,32 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
 
     @app.get("/configuracoes", response_class=HTMLResponse)
     def configuracoes(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+        page_size = 10
+
+        def page_number(name: str, total: int) -> int:
+            try:
+                value = int(request.query_params.get(name, "1"))
+            except ValueError:
+                value = 1
+            pages = max(1, (total + page_size - 1) // page_size)
+            return max(1, min(value, pages))
+
+        known_total = service.knowledge_count(conn, "known")
+        ignored_total = service.knowledge_count(conn, "ignored")
+        pg_known = page_number("pg_conhecidas", known_total)
+        pg_ignored = page_number("pg_ignoradas", ignored_total)
         return templates.TemplateResponse(
             request=request, name="configuracoes.html",
             context=base_ctx(
                 request, "config",
-                known=service.knowledge_list(conn, "known"),
-                ignored=service.knowledge_list(conn, "ignored"),
+                known=service.knowledge_page(conn, "known", page_size, (pg_known - 1) * page_size),
+                ignored=service.knowledge_page(conn, "ignored", page_size, (pg_ignored - 1) * page_size),
+                known_total=known_total,
+                ignored_total=ignored_total,
+                pg_conhecidas=pg_known,
+                pg_ignoradas=pg_ignored,
+                paginas_conhecidas=max(1, (known_total + page_size - 1) // page_size),
+                paginas_ignoradas=max(1, (ignored_total + page_size - 1) // page_size),
                 base_count=len(request.app.state.base_terms),
                 dictionary_ready=not isinstance(request.app.state.lookup, NullDictionary),
                 band_min=db.get_setting(request.app.state.real_conn, "band_min", "88"),
@@ -401,17 +418,19 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
 
     @app.post("/configuracoes/conhecidas/remover")
     def remover_conhecida(
-        lemma: str = Form(...), conn: sqlite3.Connection = Depends(get_conn)
+        lemma: str = Form(...), voltar: str = Form("/configuracoes"),
+        conn: sqlite3.Connection = Depends(get_conn),
     ):
         service.remove_knowledge(conn, lemma)
-        return RedirectResponse("/configuracoes", status_code=303)
+        return RedirectResponse(safe_back(voltar), status_code=303)
 
     @app.post("/configuracoes/ignoradas/remover")
     def remover_ignorada(
-        lemma: str = Form(...), conn: sqlite3.Connection = Depends(get_conn)
+        lemma: str = Form(...), voltar: str = Form("/configuracoes"),
+        conn: sqlite3.Connection = Depends(get_conn),
     ):
         service.remove_knowledge(conn, lemma)
-        return RedirectResponse("/configuracoes", status_code=303)
+        return RedirectResponse(safe_back(voltar), status_code=303)
 
     @app.post("/configuracoes/importar")
     def importar_conhecidas(
@@ -544,34 +563,6 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         if active == 0:
             response.headers["HX-Refresh"] = "true"
         return response
-
-    @app.post("/descobrir/buscar")
-    def descobrir_buscar(
-        request: Request, background: BackgroundTasks, q: str = Form(""),
-        conn: sqlite3.Connection = Depends(get_conn),
-    ):
-        key = os.environ.get("YOUTUBE_API_KEY", "").strip()
-        try:
-            results = youtube.search(conn, q, request.app.state.http, key)
-        except YouTubeError as exc:
-            return RedirectResponse(f"/descobrir?busca={exc.code}", status_code=303)
-        for result in results:
-            discovery.upsert_material(
-                conn, None, "video",
-                {
-                    "url": f"https://www.youtube.com/watch?v={result['video_id']}",
-                    "external_id": result["video_id"],
-                    "title": result["title"],
-                    "author": result["channel"],
-                    "thumbnail": result["thumbnail"],
-                    "published_at": result["published_at"],
-                    "duration": result["duration"],
-                    "text": "",
-                },
-            )
-        conn.commit()
-        schedule_jobs(request, background, discovery.enqueue_analysis(conn))
-        return RedirectResponse(f"/descobrir?busca=ok&n={len(results)}", status_code=303)
 
     @app.post("/descobrir/manual")
     def descobrir_manual(

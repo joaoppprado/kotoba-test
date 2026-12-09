@@ -32,30 +32,6 @@
   </p>
   {% endif %}
 
-  {% if busca %}
-  <p class="mt-4 text-sm {% if busca in ('quota', 'chave', 'network', 'http') %}text-accent{% else %}text-muted dark:text-night-muted{% endif %}">
-    {% if busca == 'ok' %}{{ busca_n }} resultado(s) adicionados; a análise roda em segundo plano.
-    {% elif busca == 'sem_chave' %}Adicione <code>YOUTUBE_API_KEY</code> ao <code>.env</code> para buscar no YouTube.
-    {% elif busca == 'vazia' %}Digite um tema para buscar.
-    {% elif busca == 'quota' %}A cota diária do YouTube acabou. Os resultados em cache continuam.
-    {% elif busca == 'chave' %}Chave da YouTube API inválida. Confira o <code>.env</code>.
-    {% else %}Não consegui falar com o YouTube agora.
-    {% endif %}
-  </p>
-  {% endif %}
-
-  <div class="mt-4 flex flex-wrap items-end gap-2 border-y border-line py-3 dark:border-night-line">
-    <form method="post" action="/descobrir/buscar" class="flex flex-1 flex-wrap items-end gap-2">
-      <label class="min-w-[14rem] flex-1 text-sm">buscar no YouTube
-        <input name="q" class="field mt-1" placeholder="ex.: japonês para iniciantes, vlog, culinária" {% if not youtube_key %}disabled{% endif %}>
-      </label>
-      <button type="submit" class="btn btn-quiet" {% if not youtube_key %}disabled{% endif %}>Buscar</button>
-    </form>
-    {% if not youtube_key %}
-    <p class="text-xs text-muted dark:text-night-muted">Sem chave da API: a busca fica desligada.</p>
-    {% endif %}
-  </div>
-
   {% if jobs.pending + jobs.running > 0 %}
   {% set counts = jobs %}
   <div class="mt-4" hx-get="/descobrir/progresso" hx-trigger="load, every 2s" hx-swap="innerHTML">
@@ -132,7 +108,7 @@
       <h2 id="sem-analise" class="text-sm font-medium">Sem análise</h2>
       <span class="text-xs tabular-nums text-muted dark:text-night-muted">{{ feed.unanalyzed|length }}</span>
     </div>
-    <p class="mt-1 text-sm text-muted dark:text-night-muted">O material aparece mesmo quando a legenda não pode ser lida; você pode colar a legenda no detalhe.</p>
+    <p class="mt-1 text-sm text-muted dark:text-night-muted">Vídeos das suas fontes que não puderam ser analisados (sem legenda ou erro). O material aparece mesmo assim; você pode colar a legenda no detalhe.</p>
     {% if feed.unanalyzed %}
     <ul class="mt-3 divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
       {% for m in feed.unanalyzed %}

@@ -250,7 +250,7 @@
       </div>
     </section>
 
-    <section class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
+    <section id="conhecimento" class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
       <div>
         <h2 class="font-medium">Conhecimento</h2>
         <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">O que o medidor considera que você já sabe.</p>
@@ -262,21 +262,30 @@
             <input name="palavra" required placeholder="ex.: 日本語" class="field max-w-xs font-jp" autocomplete="off">
             <button type="submit" class="btn btn-primary">Adicionar</button>
           </form>
-          {% if known %}
-          <ul class="mt-3 divide-y divide-line border-y border-line text-sm dark:divide-night-line dark:border-night-line">
-            {% for k in known %}
-            <li class="flex items-center justify-between gap-4 py-2.5">
-              <span class="min-w-0">
-                <span class="font-jp">{{ k.display }}</span>
-                {% if k.reading %}<span class="ml-2 font-jp text-xs text-muted dark:text-night-muted">{{ k.reading }}</span>{% endif %}
-              </span>
-              <form method="post" action="/configuracoes/conhecidas/remover">
-                <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
-                <button type="submit" class="text-xs text-muted underline underline-offset-4 hover:text-accent dark:text-night-muted">remover</button>
-              </form>
-            </li>
-            {% endfor %}
-          </ul>
+          {% if known_total %}
+          <details class="mt-3" {% if pg_conhecidas > 1 %}open{% endif %}>
+            <summary class="cursor-pointer text-sm text-muted dark:text-night-muted">Lista manual ({{ known_total }})</summary>
+            <ul class="mt-2 divide-y divide-line border-y border-line text-sm dark:divide-night-line dark:border-night-line">
+              {% for k in known %}
+              <li class="flex items-center justify-between gap-4 py-2.5">
+                <span class="min-w-0">
+                  <span class="font-jp">{{ k.display }}</span>
+                  {% if k.reading %}<span class="ml-2 font-jp text-xs text-muted dark:text-night-muted">{{ k.reading }}</span>{% endif %}
+                </span>
+                <form method="post" action="/configuracoes/conhecidas/remover">
+                  <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
+                  <input type="hidden" name="voltar" value="/configuracoes?pg_conhecidas={{ pg_conhecidas }}&pg_ignoradas={{ pg_ignoradas }}#conhecimento">
+                  <button type="submit" class="text-xs text-muted underline underline-offset-4 hover:text-accent dark:text-night-muted">remover</button>
+                </form>
+              </li>
+              {% endfor %}
+            </ul>
+            <div class="mt-2 flex items-center justify-between gap-2 text-xs text-muted dark:text-night-muted">
+              <a class="{{ 'invisible' if pg_conhecidas <= 1 else 'underline underline-offset-4' }}" href="/configuracoes?pg_conhecidas={{ pg_conhecidas - 1 }}&pg_ignoradas={{ pg_ignoradas }}#conhecimento">← anterior</a>
+              <span>página {{ pg_conhecidas }} de {{ paginas_conhecidas }}</span>
+              <a class="{{ 'invisible' if pg_conhecidas >= paginas_conhecidas else 'underline underline-offset-4' }}" href="/configuracoes?pg_conhecidas={{ pg_conhecidas + 1 }}&pg_ignoradas={{ pg_ignoradas }}#conhecimento">próxima →</a>
+            </div>
+          </details>
           {% else %}
           <p class="mt-3 text-sm text-muted dark:text-night-muted">Nenhuma palavra manual ainda.</p>
           {% endif %}
@@ -284,18 +293,27 @@
 
         <div>
           <h3 class="text-sm font-medium">Ignoradas</h3>
-          {% if ignored %}
-          <ul class="mt-2 divide-y divide-line border-y border-line text-sm dark:divide-night-line dark:border-night-line">
-            {% for k in ignored %}
-            <li class="flex items-center justify-between gap-4 py-2.5">
-              <span class="font-jp">{{ k.display }}</span>
-              <form method="post" action="/configuracoes/ignoradas/remover">
-                <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
-                <button type="submit" class="text-xs text-muted underline underline-offset-4 hover:text-accent dark:text-night-muted">desfazer</button>
-              </form>
-            </li>
-            {% endfor %}
-          </ul>
+          {% if ignored_total %}
+          <details class="mt-2" {% if pg_ignoradas > 1 %}open{% endif %}>
+            <summary class="cursor-pointer text-sm text-muted dark:text-night-muted">Ignoradas ({{ ignored_total }})</summary>
+            <ul class="mt-2 divide-y divide-line border-y border-line text-sm dark:divide-night-line dark:border-night-line">
+              {% for k in ignored %}
+              <li class="flex items-center justify-between gap-4 py-2.5">
+                <span class="font-jp">{{ k.display }}</span>
+                <form method="post" action="/configuracoes/ignoradas/remover">
+                  <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
+                  <input type="hidden" name="voltar" value="/configuracoes?pg_conhecidas={{ pg_conhecidas }}&pg_ignoradas={{ pg_ignoradas }}#conhecimento">
+                  <button type="submit" class="text-xs text-muted underline underline-offset-4 hover:text-accent dark:text-night-muted">desfazer</button>
+                </form>
+              </li>
+              {% endfor %}
+            </ul>
+            <div class="mt-2 flex items-center justify-between gap-2 text-xs text-muted dark:text-night-muted">
+              <a class="{{ 'invisible' if pg_ignoradas <= 1 else 'underline underline-offset-4' }}" href="/configuracoes?pg_conhecidas={{ pg_conhecidas }}&pg_ignoradas={{ pg_ignoradas - 1 }}#conhecimento">← anterior</a>
+              <span>página {{ pg_ignoradas }} de {{ paginas_ignoradas }}</span>
+              <a class="{{ 'invisible' if pg_ignoradas >= paginas_ignoradas else 'underline underline-offset-4' }}" href="/configuracoes?pg_conhecidas={{ pg_conhecidas }}&pg_ignoradas={{ pg_ignoradas + 1 }}#conhecimento">próxima →</a>
+            </div>
+          </details>
           {% else %}
           <p class="mt-2 text-sm text-muted dark:text-night-muted">Nada ignorado.</p>
           {% endif %}

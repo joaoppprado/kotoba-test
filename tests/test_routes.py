@@ -525,46 +525,6 @@ def test_renshuu_auth_error(client):
     assert "Chave inválida" in response.text
 
 
-def test_busca_youtube_sem_chave(client, monkeypatch):
-    monkeypatch.delenv("YOUTUBE_API_KEY", raising=False)
-    page = client.get("/descobrir").text
-    assert "Sem chave da API" in page
-    response = client.post("/descobrir/buscar", data={"q": "japonês"}, follow_redirects=True)
-    assert "Adicione" in response.text and "YOUTUBE_API_KEY" in response.text
-
-
-def test_busca_youtube_com_mock(client, app, monkeypatch):
-    monkeypatch.setenv("YOUTUBE_API_KEY", "chave-falsa")
-    client.app.state.job_runner = lambda *args, **kwargs: None
-
-    def handler(request):
-        if request.url.path.endswith("/search"):
-            return httpx.Response(200, json={"items": [
-                {"id": {"videoId": "aaaaaaaaaaa"}, "snippet": {
-                    "title": "Vídeo A", "channelTitle": "Canal",
-                    "publishedAt": "2026-12-01T10:00:00Z",
-                    "thumbnails": {"high": {"url": "https://img/a.jpg"}}}},
-                {"id": {"videoId": "bbbbbbbbbbb"}, "snippet": {
-                    "title": "Vídeo B", "channelTitle": "Canal",
-                    "publishedAt": "2026-12-02T10:00:00Z",
-                    "thumbnails": {}}},
-            ]})
-        if request.url.path.endswith("/videos"):
-            return httpx.Response(200, json={"items": [
-                {"id": "aaaaaaaaaaa", "contentDetails": {"duration": "PT10M5S"}},
-                {"id": "bbbbbbbbbbb", "contentDetails": {"duration": "PT2M"}},
-            ]})
-        return httpx.Response(404)
-
-    client.app.state.http = httpx.Client(transport=httpx.MockTransport(handler))
-    response = client.post("/descobrir/buscar", data={"q": "japonês"}, follow_redirects=True)
-    assert "2 resultado(s) adicionados" in response.text
-    conn = sqlite3.connect(app.state.paths.real_db)
-    assert conn.execute("SELECT COUNT(*) FROM materials").fetchone()[0] == 2
-    assert conn.execute("SELECT duration_seconds FROM materials WHERE title='Vídeo A'").fetchone()[0] == 605
-    assert conn.execute("SELECT COUNT(*) FROM jobs WHERE status='pending'").fetchone()[0] == 2
-
-
 def test_feedback_muda_ordem(client, app):
     from app import discovery
 
@@ -580,3 +540,20 @@ def test_feedback_muda_ordem(client, app):
     assert after == ["Mat A", "Mat B"]
     assert conn.execute("SELECT feedback FROM materials WHERE id=?", (mid,)).fetchone()[0] == "hard"
     conn.close()
+
+
+def test_config_pagina_conhecidas(client):
+    for i in range(12):
+        client.post("/configuracoes/conhecidas", data={"palavra": f"w{i:02d}"})
+    page = client.get("/configuracoes").text
+    assert page.count('action="/configuracoes/conhecidas/remover"') == 10
+    assert "página 1 de 2" in page
+    page2 = client.get("/configuracoes?pg_conhecidas=2").text
+    assert page2.count('action="/configuracoes/conhecidas/remover"') == 2
+    assert "página 2 de 2" in page2
+    response = client.post(
+        "/configuracoes/conhecidas/remover",
+        data={"lemma": "w00", "voltar": "/configuracoes?pg_conhecidas=2#conhecimento"},
+        follow_redirects=False,
+    )
+    assert response.headers["location"] == "/configuracoes?pg_conhecidas=2#conhecimento"
