@@ -10,7 +10,7 @@
   <div class="material-body">
     <div class="material-head">
       <a href="/materiais/{{ m.id }}" class="material-title">{{ m.title }}</a>
-      <span class="chip chip-{{ band }} shrink-0 tabular-nums">{{ m.coverage_pct }}%</span>
+      <span class="chip chip-{{ band }} shrink-0 tabular-nums">cobertura {{ m.coverage_pct }}%</span>
     </div>
     <p class="material-meta">
       {{ m.source_name or 'manual' }}{% if m.published_at %} · {{ m.published_at[:10] }}{% endif %}

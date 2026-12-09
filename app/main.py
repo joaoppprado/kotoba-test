@@ -232,11 +232,13 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             band_limits=band_limits(request),
             sort=filters["ordem"],
         )
+        band_min, band_max = band_limits(request)
         return templates.TemplateResponse(
             request=request, name="descobrir.html",
             context=base_ctx(
                 request, "descobrir", feed=cards, sources=discovery.list_sources(conn),
                 jobs=discovery.job_counts(conn), filters=filters,
+                band_min=band_min, band_max=band_max,
             ),
         )
 

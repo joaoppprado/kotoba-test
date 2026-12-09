@@ -100,6 +100,10 @@
       <h2 id="analisados">Materiais com análise</h2>
       <span class="tabular-nums">{{ feed.analyzed|length }}</span>
     </div>
+    <p class="feed-note">
+      A cobertura estima quanto do texto você já entenderia com as palavras que conhece.
+      A faixa ideal é {{ band_min|round(0)|int }}–{{ band_max|round(0)|int }}% e pode ser ajustada em Configurações.
+    </p>
     {% if feed.analyzed %}
     <div class="card-grid">
       {% for card in feed.analyzed %}
