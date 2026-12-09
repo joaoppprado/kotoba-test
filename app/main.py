@@ -111,10 +111,24 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
 
     def base_ctx(request: Request, active: str, **extra):
         preview = request.query_params.get("tema")
-        theme = preview if preview in ("light", "dark") else request.cookies.get(config.THEME_COOKIE, "light")
+        theme = preview if preview in ("light", "dark") else request.cookies.get(config.THEME_COOKIE, "dark")
+        connection_count = sum((
+            bool(request.app.state.wanikani.configured)
+            if request.app.state.wanikani is not None
+            else bool(os.environ.get("WANIKANI_TOKEN", "").strip()),
+            bool(request.app.state.renshuu.configured)
+            if request.app.state.renshuu is not None
+            else bool(os.environ.get("RENSHUU_API_KEY", "").strip()),
+        ))
+        connection_summary = (
+            "Nenhuma fonte configurada" if connection_count == 0
+            else f"{connection_count} fonte{'s' if connection_count != 1 else ''} configurada{'s' if connection_count != 1 else ''}"
+        )
         ctx = {
             "request": request,
             "theme": theme,
+            "connection_count": connection_count,
+            "connection_summary": connection_summary,
             "demo": demo_on(request),
             "today": pt_date(date.today()),
             "nav": [
@@ -385,7 +399,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         return RedirectResponse("/configuracoes", status_code=303)
 
     @app.post("/configuracoes/tema")
-    def mudar_tema(tema: str = Form("light")):
+    def mudar_tema(tema: str = Form("dark")):
         response = RedirectResponse("/configuracoes", status_code=303)
         response.set_cookie(
             config.THEME_COOKIE, "dark" if tema == "dark" else "light",

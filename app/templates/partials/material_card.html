@@ -1,54 +1,54 @@
 {% set band = m.band or 'na' %}
-<article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface dark:border-night-line dark:bg-night-surface">
-  <a href="/materiais/{{ m.id }}" class="block">
+<article class="material-card">
+  <a href="/materiais/{{ m.id }}" class="material-thumb" aria-label="Abrir material: {{ m.title }}">
     {% if m.thumbnail_url %}
-    <img src="{{ m.thumbnail_url }}" alt="" loading="lazy" class="aspect-video w-full object-cover">
+    <img src="{{ m.thumbnail_url }}" alt="" loading="lazy">
     {% else %}
-    <div class="grid aspect-video w-full place-items-center bg-stone-100 text-xs text-muted dark:bg-night-line dark:text-night-muted">sem miniatura</div>
+    <span class="material-thumb-placeholder">Miniatura indisponível</span>
     {% endif %}
   </a>
-  <div class="flex flex-1 flex-col p-4">
-    <div class="flex items-start justify-between gap-2">
-      <a href="/materiais/{{ m.id }}" class="font-medium leading-5 hover:underline">{{ m.title }}</a>
+  <div class="material-body">
+    <div class="material-head">
+      <a href="/materiais/{{ m.id }}" class="material-title">{{ m.title }}</a>
       <span class="chip chip-{{ band }} shrink-0 tabular-nums">{{ m.coverage_pct }}%</span>
     </div>
-    <p class="mt-1 text-xs text-muted dark:text-night-muted">
+    <p class="material-meta">
       {{ m.source_name or 'manual' }}{% if m.published_at %} · {{ m.published_at[:10] }}{% endif %}
       {% if m.duration_seconds %} · {{ m.duration_seconds // 60 }} min{% endif %}
     </p>
-    <div class="mt-2 flex flex-wrap gap-1 text-[11px]">
+    <div class="material-tags">
       {% set legenda = {'manual': 'legenda manual', 'auto': 'legenda automática', 'pasted': 'legenda colada', 'rss': 'texto do RSS'} %}
       <span class="chip chip-na">{{ legenda.get(m.subtitle_status, m.subtitle_status) }}</span>
       {% if m.saved %}<span class="chip chip-easy">salvo</span>{% endif %}
     </div>
     {% if words %}
-    <ul class="mt-3 space-y-1 text-sm">
+    <ul class="material-words">
       {% for w in words %}
-      <li class="flex min-w-0 items-baseline gap-2">
+      <li class="material-word">
         <span class="font-jp">{{ w.display }}</span>
-        {% if w.reading %}<span class="font-jp text-xs text-muted dark:text-night-muted">{{ w.reading }}</span>{% endif %}
-        <span class="truncate text-xs text-muted dark:text-night-muted">{{ w.gloss or '' }}</span>
+        {% if w.reading %}<span class="material-reading font-jp">{{ w.reading }}</span>{% endif %}
+        <span class="material-gloss">{{ w.gloss or '' }}</span>
       </li>
       {% endfor %}
     </ul>
     {% endif %}
     {% if rank is defined and rank %}
-    <details class="mt-2 text-[11px] leading-5 text-muted dark:text-night-muted">
-      <summary class="cursor-pointer select-none">por que este? · nota {{ '%.1f'|format(rank.total) }}</summary>
-      <ul class="mt-1 space-y-0.5">
+    <details class="material-why">
+      <summary>por que este? · nota {{ '%.1f'|format(rank.total) }}</summary>
+      <ul>
         {% for reason in rank.reasons %}<li>{{ reason }}</li>{% endfor %}
       </ul>
     </details>
     {% endif %}
-    <form method="post" action="/materiais/{{ m.id }}/feedback" class="mt-3 flex flex-wrap items-center gap-1 text-[11px]">
+    <form method="post" action="/materiais/{{ m.id }}/feedback" class="material-feedback">
       <input type="hidden" name="voltar" value="/descobrir">
-      <span class="text-muted dark:text-night-muted">foi:</span>
+      <span class="material-feedback-label">foi:</span>
       {% for value, label in [('hard', 'difícil'), ('good', 'bom'), ('easy', 'fácil')] %}
       <button type="submit" name="feedback" value="{{ value }}"
-        class="rounded-full border px-2 py-0.5 {{ 'border-accent text-accent' if m.feedback == value else 'border-line text-muted hover:text-ink dark:border-night-line dark:text-night-muted dark:hover:text-night-ink' }}">{{ label }}</button>
+        class="feedback-choice {{ 'is-selected' if m.feedback == value else '' }}">{{ label }}</button>
       {% endfor %}
     </form>
-    <div class="mt-3 flex flex-wrap items-center gap-1">
+    <div class="material-actions">
       <form method="post" action="/materiais/{{ m.id }}/salvar">
         <input type="hidden" name="voltar" value="/descobrir">
         <button type="submit" class="btn btn-ghost">{{ 'salvo' if m.saved else 'salvar' }}</button>
@@ -58,7 +58,7 @@
         <input type="hidden" name="voltar" value="/descobrir">
         <button type="submit" class="btn btn-ghost">{{ 'desmarcar' if m.watched else 'assistido' }}</button>
       </form>
-      <a href="{{ m.url }}" target="_blank" rel="noreferrer" class="ml-auto text-xs text-muted underline underline-offset-4 hover:text-ink dark:text-night-muted dark:hover:text-night-ink">abrir ↗</a>
+      <a href="{{ m.url }}" target="_blank" rel="noreferrer" class="material-open">abrir ↗</a>
     </div>
   </div>
 </article>

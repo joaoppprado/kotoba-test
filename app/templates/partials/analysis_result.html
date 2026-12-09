@@ -1,84 +1,80 @@
 {% if error %}
-<p class="text-sm text-accent">{{ error }}</p>
+<p class="notice notice-error" role="alert">{{ error }}</p>
 {% endif %}
 {% if result %}
 {% set band_label = {'hard': 'difícil', 'ideal': 'ideal', 'easy': 'fácil', 'na': 'sem dados'}[result.band] %}
-<section aria-labelledby="resumo">
-  <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <span class="text-3xl font-semibold tabular-nums tracking-tight">
-        {{ '%.1f'|format(result.coverage) if result.coverage is not none else 'n/d' }}<span class="text-lg">%</span>
+<section class="result-block" aria-labelledby="resumo">
+  <div class="result-summary">
+    <div class="result-score">
+      <span id="resumo" class="result-score-value">
+        {{ '%.1f'|format(result.coverage) if result.coverage is not none else 'n/d' }}<span>%</span>
       </span>
-      <span class="text-sm text-muted dark:text-night-muted">de cobertura estimada</span>
+      <span class="result-score-label">de cobertura estimada</span>
       <span class="chip chip-{{ result.band }}">{{ band_label }}</span>
     </div>
-    <p class="text-sm tabular-nums text-muted dark:text-night-muted">
+    <p class="result-counts">
       {{ result.words|length }} novas · {{ result.known }} conhecidas · {{ result.ignored }} ignoradas
     </p>
   </div>
 
-  <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted dark:text-night-muted">
-    <span class="inline-flex items-center gap-1.5"><span class="dot bg-emerald-600 dark:bg-emerald-400"></span>conhecido</span>
-    <span class="inline-flex items-center gap-1.5"><span class="dot bg-accent"></span>novo</span>
-    <span class="inline-flex items-center gap-1.5"><span class="dot bg-stone-400"></span>ignorado</span>
-    <span class="inline-flex items-center gap-1.5"><span class="dot border border-line bg-transparent dark:border-night-line"></span>neutro</span>
-    <span class="ml-auto">léxico: {{ '%.1f'|format(result.lexical_coverage) if result.lexical_coverage is not none else 'n/d' }}%</span>
+  <div class="result-legend">
+    <span><span class="dot state-known" aria-hidden="true"></span>conhecido</span>
+    <span><span class="dot state-unknown" aria-hidden="true"></span>novo</span>
+    <span><span class="dot state-ignored" aria-hidden="true"></span>ignorado</span>
+    <span><span class="dot state-neutral" aria-hidden="true"></span>neutro</span>
+    <span class="result-lexical">léxico: {{ '%.1f'|format(result.lexical_coverage) if result.lexical_coverage is not none else 'n/d' }}%</span>
   </div>
 
-  <div class="mt-4 rounded-xl border border-line bg-surface p-4 font-jp text-[17px] leading-9 sm:p-5 dark:border-night-line dark:bg-night-surface">
+  <div class="result-text font-jp">
     {% for seg in result.segments %}
       {% if seg.state == 'plain' %}{{ seg.text }}{% else %}<span class="tok tok-{{ seg.state }}">{{ seg.text }}</span>{% endif %}
     {% endfor %}
   </div>
 
-  <div class="mt-8 flex items-baseline justify-between gap-4">
-    <h2 class="text-sm font-medium">Palavras novas</h2>
-    <span class="text-xs tabular-nums text-muted dark:text-night-muted">{{ result.words|length }}</span>
+  <div class="section-head result-words-head">
+    <h2>Palavras novas</h2>
+    <span class="tabular-nums">{{ result.words|length }}</span>
   </div>
 
   {% if result.words %}
-  <ul class="mt-3 divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
+  <ul class="word-list">
     {% for w in result.words %}
-    <li class="flex flex-wrap items-start gap-x-4 gap-y-2 py-4">
-      <div class="min-w-0 flex-1">
-        <p class="flex flex-wrap items-baseline gap-x-2">
-          <span class="font-jp text-lg leading-7">{{ w.display }}</span>
-          {% if w.reading %}<span class="font-jp text-sm text-muted dark:text-night-muted">{{ w.reading }}</span>{% endif %}
+    <li class="word-row">
+      <div class="word-main">
+        <p class="word-title">
+          <span class="font-jp word-display">{{ w.display }}</span>
+          {% if w.reading %}<span class="font-jp word-reading">{{ w.reading }}</span>{% endif %}
         </p>
-        <p class="mt-0.5 text-sm leading-5 text-muted dark:text-night-muted">
-          {{ w.gloss or 'sem definição no dicionário' }}
-        </p>
+        <p class="word-gloss">{{ w.gloss or 'sem definição no dicionário' }}</p>
       </div>
-      <span class="mt-1 rounded-full border border-line px-2 py-0.5 text-[11px] tabular-nums text-muted dark:border-night-line dark:text-night-muted">{{ w.occurrences }}×</span>
-      <div class="flex items-center gap-2">
+      <span class="word-count">{{ w.occurrences }}×</span>
+      <div class="word-actions">
         <form hx-post="/analisar/{{ analysis_id }}/palavra" hx-target="#resultado" hx-swap="innerHTML"
               method="post" action="/analisar/{{ analysis_id }}/palavra">
           <input type="hidden" name="lemma" value="{{ w.lemma }}">
           <input type="hidden" name="display" value="{{ w.display }}">
           <input type="hidden" name="action" value="known">
-          <button type="submit" class="btn btn-quiet">já sei</button>
+          <button type="submit" class="btn btn-quiet" aria-label="Já sei: marcar {{ w.display }} como conhecida">Já sei</button>
         </form>
         <form hx-post="/analisar/{{ analysis_id }}/palavra" hx-target="#resultado" hx-swap="innerHTML"
               method="post" action="/analisar/{{ analysis_id }}/palavra">
           <input type="hidden" name="lemma" value="{{ w.lemma }}">
           <input type="hidden" name="display" value="{{ w.display }}">
           <input type="hidden" name="action" value="ignored">
-          <button type="submit" class="btn btn-ghost">ignorar</button>
+          <button type="submit" class="btn btn-ghost" aria-label="Ignorar {{ w.display }}">Ignorar</button>
         </form>
       </div>
     </li>
     {% endfor %}
   </ul>
   {% else %}
-  <p class="mt-3 text-sm leading-6 text-muted dark:text-night-muted">
-    Nenhuma palavra nova. Todo o texto está coberto pelas suas listas.
-  </p>
+  <p class="result-empty">Nenhuma palavra nova. Todo o texto está coberto pelas suas listas.</p>
   {% endif %}
 
-  <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted dark:text-night-muted">
+  <div class="result-footer">
     <span class="tabular-nums">{{ result.total_tokens }} tokens · {{ result.neutral }} neutros</span>
     <form method="post" action="/analisar/historico/{{ analysis_id }}/excluir">
-      <button type="submit" class="underline underline-offset-4 hover:text-ink dark:hover:text-night-ink">excluir do histórico</button>
+      <button type="submit">excluir do histórico</button>
     </form>
   </div>
 </section>

@@ -8,7 +8,7 @@ import httpx
 
 from tests.helpers import T1, T2, YOUTUBE_XML
 
-COVERAGE_RE = re.compile(r'([\d.]+)\s*<span class="text-lg">%</span>')
+COVERAGE_RE = re.compile(r'([\d.]+)<span>%</span>')
 ANALYSIS_ID_RE = re.compile(r"/analisar/(\d+)/palavra")
 HTMX = {"HX-Request": "true"}
 
@@ -84,6 +84,13 @@ def test_ignore_then_undo(client):
     )
     assert response.status_code == 200
     assert '<span class="font-jp">猫</span>' not in response.text
+
+
+def test_theme_defaults_to_dark(client):
+    page = client.get("/").text
+    assert 'class="dark"' in page
+    assert any(label in page for label in ("Nenhuma fonte configurada", "fonte configurada", "fontes configuradas"))
+    assert 'class="dark"' not in client.get("/?tema=light").text
 
 
 def test_theme_cookie_persists(client):
@@ -227,7 +234,7 @@ def test_wanikani_sync_and_disconnect(client):
     response = client.post("/configuracoes/wanikani/sincronizar", follow_redirects=True)
     assert "WaniKani sincronizado" in response.text
     assert "conectado" in response.text
-    assert ">7</p>" in client.get("/").text
+    assert "<b>7</b>" in client.get("/").text
     client.post("/configuracoes/wanikani/desconectar", follow_redirects=True)
     assert "desconectado" in client.get("/configuracoes").text
     conn = sqlite3.connect(client.app.state.paths.real_db)
@@ -405,7 +412,7 @@ def test_hoje_registro_invalido(client):
 
 def test_meta_semanal_setting(client):
     client.post("/configuracoes/meta", data={"minutos": 200})
-    assert "/ 200 min" in client.get("/").text
+    assert "de 200 minutos" in client.get("/").text
 
 
 def test_hoje_estados_vazios(client):

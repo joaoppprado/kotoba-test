@@ -1,31 +1,29 @@
 {% extends "base.html" %}
 {% block title %}Descobrir{% endblock %}
 {% block content %}
-<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
-  <div class="flex flex-wrap items-end justify-between gap-4">
+<div class="page-wrap">
+  <header class="page-heading">
     <div>
-      <h1 class="text-3xl font-semibold tracking-tight">Descobrir</h1>
-      <p class="mt-2 max-w-prose text-[15px] leading-6 text-muted dark:text-night-muted">
-        Materiais das suas fontes, com cobertura estimada quando a legenda pode ser lida.
-      </p>
+      <h1>Descobrir</h1>
+      <p>Encontre vídeos e textos; a cobertura ajuda a escolher quando há legenda disponível.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <a href="/configuracoes#fontes" class="btn btn-ghost">fontes</a>
+      <a href="/configuracoes#fontes" class="btn btn-quiet">Gerenciar fontes</a>
       <form method="post" action="/descobrir/atualizar">
-        <button type="submit" class="btn btn-primary">Atualizar fontes</button>
+        <button type="submit" class="btn btn-primary">Atualizar materiais</button>
       </form>
     </div>
-  </div>
+  </header>
 
   {% set aviso = request.query_params.get('atualizado') %}
   {% if aviso is not none %}
-  <p class="mt-4 text-sm text-muted dark:text-night-muted">
+  <p class="notice">
     {{ aviso }} materiais atualizados
     {% if request.query_params.get('erros', '0') != '0' %} · {{ request.query_params.get('erros') }} fonte(s) com erro{% endif %}.
   </p>
   {% endif %}
   {% if request.query_params.get('erro') %}
-  <p class="mt-4 text-sm text-accent">
+  <p class="notice notice-error" role="alert">
     {% if request.query_params.get('erro') == 'url' %}URL inválida.
     {% elif request.query_params.get('erro') == 'limite' %}Texto acima do limite.
     {% else %}Informe uma URL ou um texto.{% endif %}
@@ -39,58 +37,71 @@
   </div>
   {% endif %}
 
-  <form method="get" action="/descobrir" class="mt-6 flex flex-wrap items-end gap-2 border-y border-line py-3 text-sm dark:border-night-line">
-    <label class="flex flex-col gap-1">fonte
-      <select name="fonte" class="field py-1.5">
-        <option value="">todas</option>
-        {% for s in sources %}<option value="{{ s.id }}" {% if filters.fonte == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
-      </select>
-    </label>
-    <label class="flex flex-col gap-1">cob. mín.
-      <input name="cob_min" type="number" min="0" max="100" step="1" value="{{ filters.cob_min or '' }}" class="field w-20 py-1.5 tabular-nums">
-    </label>
-    <label class="flex flex-col gap-1">cob. máx.
-      <input name="cob_max" type="number" min="0" max="100" step="1" value="{{ filters.cob_max or '' }}" class="field w-20 py-1.5 tabular-nums">
-    </label>
-    <label class="flex flex-col gap-1">dur. máx. (min)
-      <input name="dur_max" type="number" min="0" step="1" value="{{ filters.dur_max or '' }}" class="field w-24 py-1.5 tabular-nums">
-    </label>
-    <label class="flex flex-col gap-1">legenda
-      <select name="legenda" class="field py-1.5">
-        <option value="">qualquer</option>
-        {% for value, label in [('manual','manual'),('auto','automática'),('pasted','colada'),('rss','texto do RSS'),('none','sem legenda')] %}
-        <option value="{{ value }}" {% if filters.legenda == value %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label class="flex items-center gap-1.5 py-2"><input type="checkbox" name="salvos" value="1" {% if filters.salvos %}checked{% endif %}> salvos</label>
-    <label class="flex items-center gap-1.5 py-2"><input type="checkbox" name="assistidos" value="1" {% if filters.assistidos %}checked{% endif %}> assistidos</label>
-    <label class="flex items-center gap-1.5 py-2"><input type="checkbox" name="sem_analise" value="1" {% if filters.sem_analise %}checked{% endif %}> sem análise</label>
-    <label class="flex flex-col gap-1">ordem
-      <select name="ordem" class="field py-1.5">
-        {% for value, label in [('ranking', 'ranking'), ('recent', 'mais recente'), ('coverage', 'cobertura'), ('duration', 'duração')] %}
-        <option value="{{ value }}" {% if filters.ordem == value %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <button type="submit" class="btn btn-quiet">Filtrar</button>
-    <a href="/descobrir" class="btn btn-ghost">limpar</a>
-  </form>
+  <details class="filter-panel" {% if request.query_params.get('fonte') or request.query_params.get('cob_min') or request.query_params.get('cob_max') or request.query_params.get('dur_max') or request.query_params.get('legenda') or request.query_params.get('salvos') or request.query_params.get('assistidos') or request.query_params.get('sem_analise') or request.query_params.get('ordem') %}open{% endif %}>
+    <summary class="filter-summary">
+      <span class="filter-summary-copy">
+        <span class="filter-title">Refinar os materiais</span>
+        <span class="filter-description">Fonte, nível, duração e outros filtros</span>
+      </span>
+      <span class="filter-toggle" aria-hidden="true"></span>
+    </summary>
+    <form method="get" action="/descobrir" class="filter-grid mt-4">
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Fonte
+        <select name="fonte" class="field">
+          <option value="">Todas as fontes</option>
+          {% for s in sources %}<option value="{{ s.id }}" {% if filters.fonte == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Cobertura mínima (%)
+        <input name="cob_min" type="number" min="0" max="100" step="1" value="{{ filters.cob_min or '' }}" class="field tabular-nums">
+      </label>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Cobertura máxima (%)
+        <input name="cob_max" type="number" min="0" max="100" step="1" value="{{ filters.cob_max or '' }}" class="field tabular-nums">
+      </label>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Duração máxima (min)
+        <input name="dur_max" type="number" min="0" step="1" value="{{ filters.dur_max or '' }}" class="field tabular-nums">
+      </label>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Legenda
+        <select name="legenda" class="field">
+          <option value="">Qualquer tipo</option>
+          {% for value, label in [('manual','manual'),('auto','automática'),('pasted','colada'),('rss','texto do RSS'),('none','sem legenda')] %}
+          <option value="{{ value }}" {% if filters.legenda == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <fieldset class="filter-options">
+        <legend>Mostrar</legend>
+        <label class="check-option"><input type="checkbox" name="salvos" value="1" {% if filters.salvos %}checked{% endif %}>Salvos</label>
+        <label class="check-option"><input type="checkbox" name="assistidos" value="1" {% if filters.assistidos %}checked{% endif %}>Assistidos</label>
+        <label class="check-option"><input type="checkbox" name="sem_analise" value="1" {% if filters.sem_analise %}checked{% endif %}>Sem análise</label>
+      </fieldset>
+      <label class="flex min-w-0 flex-col gap-1 text-sm">Ordenar por
+        <select name="ordem" class="field">
+          {% for value, label in [('ranking', 'melhor para você'), ('recent', 'mais recente'), ('coverage', 'cobertura'), ('duration', 'duração')] %}
+          <option value="{{ value }}" {% if filters.ordem == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Aplicar filtros</button>
+        <a href="/descobrir" class="btn btn-quiet">Limpar</a>
+      </div>
+    </form>
+  </details>
 
   {% if not sources %}
-  <div class="mt-6 rounded-xl border border-line p-4 text-sm text-muted dark:border-night-line dark:text-night-muted">
-    Nenhuma fonte cadastrada ainda.
-    <a href="/configuracoes#fontes" class="underline underline-offset-4 hover:text-ink dark:hover:text-night-ink">Adicionar fonte</a>.
+  <div class="empty-state mt-6 text-sm">
+    Você ainda não adicionou fontes. <a href="/configuracoes#fontes" class="font-semibold underline underline-offset-4">Adicionar uma fonte</a> para ver materiais aqui.
   </div>
   {% endif %}
 
   <section class="mt-8" aria-labelledby="analisados">
-    <div class="flex items-baseline justify-between gap-4">
-      <h2 id="analisados" class="text-sm font-medium">Analisados</h2>
-      <span class="text-xs tabular-nums text-muted dark:text-night-muted">{{ feed.analyzed|length }}</span>
+    <div class="section-head">
+      <h2 id="analisados">Materiais com análise</h2>
+      <span class="tabular-nums">{{ feed.analyzed|length }}</span>
     </div>
     {% if feed.analyzed %}
-    <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="card-grid">
       {% for card in feed.analyzed %}
         {% set m = card.material %}
         {% set words = card.words %}
@@ -99,25 +110,24 @@
       {% endfor %}
     </div>
     {% else %}
-    <p class="mt-3 text-sm text-muted dark:text-night-muted">Nada analisado com esses filtros.</p>
+    <p class="empty-state mt-4 text-sm">Nenhum material corresponde a esses filtros. Ajuste os critérios ou limpe a busca.</p>
     {% endif %}
   </section>
 
-  <details class="mt-10 border-y border-line py-4 dark:border-night-line">
-    <summary class="cursor-pointer">
-      <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span class="text-sm font-medium">Sem análise</span>
-        <span class="text-xs tabular-nums text-muted dark:text-night-muted">materiais sem análise: {{ feed.unanalyzed|length }}</span>
-      </span>
-      <span class="mt-1 block text-sm leading-6 text-muted dark:text-night-muted">Vídeos das suas fontes que não puderam ser analisados (sem legenda ou erro). Você pode colar a legenda no detalhe.</span>
+  <details class="disclosure">
+    <summary class="disclosure-summary">
+      <span class="disclosure-title">Sem análise</span>
+      <span class="disclosure-count">{{ feed.unanalyzed|length }} materiais</span>
+      <span class="disclosure-chevron" aria-hidden="true"></span>
     </summary>
+    <p class="disclosure-note">A legenda não pôde ser lida. Abra um material para colar o texto manualmente.</p>
     {% if feed.unanalyzed %}
-    <ul class="mt-3 divide-y divide-line border-y border-line dark:divide-night-line dark:border-night-line">
+    <ul class="plain-list">
       {% for m in feed.unanalyzed %}
-      <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-        <div class="min-w-0 flex-1">
-          <a href="/materiais/{{ m.id }}" class="font-medium hover:underline">{{ m.title }}</a>
-          <p class="mt-0.5 text-xs text-muted dark:text-night-muted">
+      <li class="plain-row">
+        <div class="plain-main">
+          <a href="/materiais/{{ m.id }}" class="plain-title">{{ m.title }}</a>
+          <p class="plain-meta">
             {{ m.source_name or 'manual' }}{% if m.published_at %} · {{ m.published_at[:10] }}{% endif %}
             · {% if m.subtitle_status in ('manual','auto','pasted','rss') %}legenda {{ m.subtitle_status }}{% elif m.subtitle_status == 'none' %}análise indisponível{% else %}aguardando análise{% endif %}
           </p>
@@ -127,17 +137,27 @@
       {% endfor %}
     </ul>
     {% else %}
-    <p class="mt-3 text-sm text-muted dark:text-night-muted">Nada por aqui.</p>
+    <p class="empty-state mt-4 text-sm">Não há materiais sem análise neste momento.</p>
     {% endif %}
   </details>
 
-  <details class="mt-10 border-y border-line py-4 dark:border-night-line">
-    <summary class="cursor-pointer text-sm font-medium">Adicionar URL ou texto</summary>
-    <form method="post" action="/descobrir/manual" class="mt-4 grid gap-2">
-      <input name="url" class="field" placeholder="https://www.youtube.com/watch?v=... (ou outra URL)">
-      <textarea name="texto" rows="3" class="field font-jp" placeholder="ou cole um texto em japonês"></textarea>
-      <input name="titulo" class="field" placeholder="título (opcional)">
-      <button type="submit" class="btn btn-quiet justify-self-start">Adicionar</button>
+  <details class="disclosure">
+    <summary class="disclosure-summary">
+      <span class="disclosure-title">Adicionar um material</span>
+      <span class="disclosure-chevron" aria-hidden="true"></span>
+    </summary>
+    <p class="disclosure-note">Cole um link de vídeo, uma URL de artigo ou um trecho em japonês.</p>
+    <form method="post" action="/descobrir/manual" class="manual-form">
+      <label>URL (opcional)
+        <input name="url" class="field" placeholder="https://www.youtube.com/watch?v=...">
+      </label>
+      <label>Título (opcional)
+        <input name="titulo" class="field" placeholder="Nome para identificar o material">
+      </label>
+      <label class="manual-wide">Texto em japonês (opcional)
+        <textarea name="texto" rows="4" class="field font-jp" placeholder="Cole aqui o texto que quer analisar."></textarea>
+      </label>
+      <button type="submit" class="btn btn-quiet justify-self-start">Adicionar material</button>
     </form>
   </details>
 </div>
