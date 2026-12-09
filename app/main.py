@@ -696,7 +696,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         request: Request, background: BackgroundTasks, material_id: int,
         conn: sqlite3.Connection = Depends(get_conn),
     ):
-        schedule_jobs(request, background, discovery.enqueue_analysis(conn, material_id))
+        schedule_jobs(request, background, discovery.enqueue_analysis(conn, material_id, force=True))
         return RedirectResponse(f"/materiais/{material_id}", status_code=303)
 
     @app.post("/configuracoes/fontes")

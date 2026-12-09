@@ -106,6 +106,19 @@ def toggle_source(conn: sqlite3.Connection, source_id: int) -> None:
 
 
 def remove_source(conn: sqlite3.Connection, source_id: int) -> None:
+    rows = conn.execute(
+        "SELECT id, saved, watched FROM materials WHERE source_id = ?", (source_id,)
+    ).fetchall()
+    for row in rows:
+        if row["saved"] or row["watched"]:
+            conn.execute(
+                "UPDATE materials SET source_id = NULL, updated_at = ? WHERE id = ?",
+                (_now(), row["id"]),
+            )
+        else:
+            conn.execute("DELETE FROM jobs WHERE ref_id = ?", (row["id"],))
+            conn.execute("DELETE FROM analyses WHERE material_id = ?", (row["id"],))
+            conn.execute("DELETE FROM materials WHERE id = ?", (row["id"],))
     conn.execute("DELETE FROM sources WHERE id = ?", (source_id,))
     conn.commit()
 
@@ -245,16 +258,20 @@ def fetch_all(conn: sqlite3.Connection, http: httpx.Client) -> dict:
     return {"sources": len(rows), "materials": total, "errors": errors}
 
 
-def enqueue_analysis(conn: sqlite3.Connection, material_id: int | None = None) -> list[int]:
+def enqueue_analysis(
+    conn: sqlite3.Connection, material_id: int | None = None, force: bool = False
+) -> list[int]:
     params: list = []
     where = ""
     if material_id is not None:
         where = "AND m.id = ?"
         params.append(material_id)
+    params.append(1 if force else 0)
     rows = conn.execute(
         f"""
         SELECT m.id FROM materials m
         WHERE m.watched = 0 {where}
+          AND (m.subtitle_status != 'none' OR ?)
           AND NOT EXISTS (SELECT 1 FROM analyses a WHERE a.material_id = m.id)
           AND NOT EXISTS (
               SELECT 1 FROM jobs j WHERE j.ref_id = m.id AND j.kind = 'analyze_material'
@@ -362,7 +379,7 @@ def feed(conn: sqlite3.Connection, *, source_id: int | None = None,
             ))
             analyzed.sort(key=lambda c: -c["rank"]["total"])
         elif sort == "coverage":
-            analyzed.sort(key=lambda c: -(c["coverage_pct"] or 0))
+            analyzed.sort(key=lambda c: -(c["material"]["coverage_pct"] or 0))
         elif sort == "duration":
             analyzed.sort(key=lambda c: (
                 c["material"]["duration_seconds"]

@@ -194,7 +194,7 @@
     <section id="fontes" class="grid gap-6 py-8 md:grid-cols-[13rem_minmax(0,1fr)]">
       <div>
         <h2 class="font-medium">Fontes</h2>
-        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">Canais do YouTube e feeds RSS usados na descoberta.</p>
+        <p class="mt-1 text-sm leading-6 text-muted dark:text-night-muted">Canais do YouTube e feeds RSS usados na descoberta. Prefira conteúdo em japonês, inglês ou português.</p>
       </div>
       <div>
         {% if request.query_params.get('fonte') == 'ok' %}
@@ -237,7 +237,7 @@
                   <button type="submit" class="btn btn-ghost">{{ 'desligar' if s.enabled else 'ligar' }}</button>
                 </form>
                 <form method="post" action="/configuracoes/fontes/{{ s.id }}/remover">
-                  <button type="submit" class="btn btn-ghost">remover</button>
+                  <button type="submit" class="btn btn-ghost" onclick="return confirm('Remover esta fonte? Materiais não salvos nem assistidos dela serão apagados.')">remover</button>
                 </form>
               </div>
             </div>
