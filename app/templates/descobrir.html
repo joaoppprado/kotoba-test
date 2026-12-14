@@ -50,7 +50,8 @@
       <span class="filter-toggle" aria-hidden="true"></span>
     </summary>
     <form method="get" action="/descobrir" class="filter-grid mt-4"
-          hx-get="/descobrir" hx-target="#descobrir-conteudo" hx-select="#descobrir-conteudo" hx-swap="outerHTML" hx-push-url="true">
+          hx-get="/descobrir" hx-target="#descobrir-conteudo" hx-select="#descobrir-conteudo" hx-swap="outerHTML" hx-push-url="true"
+          hx-disabled-elt="find button">
       <label class="flex min-w-0 flex-col gap-1 text-sm">Fonte
         <select name="fonte" class="field">
           <option value="">Todas as fontes</option>
@@ -63,23 +64,6 @@
       <label class="flex min-w-0 flex-col gap-1 text-sm">Cobertura máxima (%)
         <input name="cob_max" type="number" min="0" max="100" step="1" value="{{ filters.cob_max or '' }}" class="field tabular-nums">
       </label>
-      <label class="flex min-w-0 flex-col gap-1 text-sm">Duração máxima (min)
-        <input name="dur_max" type="number" min="0" step="1" value="{{ filters.dur_max or '' }}" class="field tabular-nums">
-      </label>
-      <label class="flex min-w-0 flex-col gap-1 text-sm">Legenda
-        <select name="legenda" class="field">
-          <option value="">Qualquer tipo</option>
-          {% for value, label in [('manual','manual'),('auto','automática'),('pasted','colada'),('rss','texto do RSS'),('none','sem legenda')] %}
-          <option value="{{ value }}" {% if filters.legenda == value %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <fieldset class="filter-options">
-        <legend>Mostrar</legend>
-        <label class="check-option"><input type="checkbox" name="salvos" value="1" {% if filters.salvos %}checked{% endif %}>Salvos</label>
-        <label class="check-option"><input type="checkbox" name="assistidos" value="1" {% if filters.assistidos %}checked{% endif %}>Assistidos</label>
-        <label class="check-option"><input type="checkbox" name="sem_analise" value="1" {% if filters.sem_analise %}checked{% endif %}>Sem análise</label>
-      </fieldset>
       <label class="flex min-w-0 flex-col gap-1 text-sm">Ordenar por
         <select name="ordem" class="field">
           {% for value, label in [('ranking', 'melhor para você'), ('recent', 'mais recente'), ('coverage', 'cobertura'), ('duration', 'duração')] %}
@@ -87,6 +71,28 @@
           {% endfor %}
         </select>
       </label>
+      <details class="filter-more" {% if filters.dur_max or filters.legenda or filters.salvos or filters.assistidos or filters.sem_analise %}open{% endif %}>
+        <summary class="filter-more-summary">Mais filtros</summary>
+        <div class="filter-more-body">
+          <label class="flex min-w-0 flex-col gap-1 text-sm">Duração máxima (min)
+            <input name="dur_max" type="number" min="0" step="1" value="{{ filters.dur_max or '' }}" class="field tabular-nums">
+          </label>
+          <label class="flex min-w-0 flex-col gap-1 text-sm">Legenda
+            <select name="legenda" class="field">
+              <option value="">Qualquer tipo</option>
+              {% for value, label in [('manual','manual'),('auto','automática'),('pasted','colada'),('rss','texto do RSS'),('none','sem legenda')] %}
+              <option value="{{ value }}" {% if filters.legenda == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <fieldset class="filter-options">
+            <legend>Mostrar</legend>
+            <label class="check-option"><input type="checkbox" name="salvos" value="1" {% if filters.salvos %}checked{% endif %}>Salvos</label>
+            <label class="check-option"><input type="checkbox" name="assistidos" value="1" {% if filters.assistidos %}checked{% endif %}>Assistidos</label>
+            <label class="check-option"><input type="checkbox" name="sem_analise" value="1" {% if filters.sem_analise %}checked{% endif %}>Sem análise</label>
+          </fieldset>
+        </div>
+      </details>
       <div class="filter-actions">
         <button type="submit" class="btn btn-primary">Aplicar filtros</button>
         <a href="/descobrir" class="btn btn-quiet"

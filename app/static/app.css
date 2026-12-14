@@ -403,15 +403,8 @@ select.field { padding-right: 2.25rem; }
 .route-step:nth-child(3) .route-stop-mark { animation-delay: 140ms; }
 .route-step:nth-child(4) .route-stop-mark { animation-delay: 210ms; }
 .route-stop-mark::after { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; content: ""; }
-.route-step.is-current .route-stop-mark {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent);
-}
 .route-stop-title { display: block; font-size: 1.0625rem; font-weight: 700; }
 .route-stop-detail { display: block; margin-top: 0.125rem; color: var(--muted); font-size: 0.875rem; line-height: 1.4; }
-.route-step.is-current .route-stop-title { color: var(--accent); }
 
 @keyframes route-draw {
   from { transform: scaleX(0); }
@@ -480,6 +473,33 @@ select.field { padding-right: 2.25rem; }
 .goal-note strong { color: var(--ink); }
 
 .register-panel { margin-top: 1.25rem; }
+.registro-dialog {
+  width: min(100% - 2rem, 44rem);
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12), 0 18px 40px rgb(0 0 0 / 0.24);
+}
+.registro-dialog::backdrop { background: rgb(0 0 0 / 0.6); backdrop-filter: blur(2px); }
+body:has(.registro-dialog[open]) { overflow: hidden; }
+.registro-dialog .register-panel { margin: 0; border: 0; background: transparent; }
+.dialog-close {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.dialog-close:hover { border-color: var(--accent); color: var(--accent); }
 .register-form {
   display: flex;
   flex-wrap: wrap;
@@ -640,7 +660,6 @@ section[id] { scroll-margin-top: 1.5rem; }
 .state-unknown { background: var(--unknown); }
 .state-ignored { background: var(--ignored); }
 .state-neutral { border: 2px solid var(--muted); background: transparent; }
-.text-accent { color: var(--danger) !important; }
 
 .filter-panel {
   margin-top: 1.5rem;
@@ -675,8 +694,6 @@ section[id] { scroll-margin-top: 1.5rem; }
   font-size: 0.875rem;
   font-weight: 700;
 }
-.filter-toggle::after { content: "Abrir filtros"; }
-.filter-panel[open] .filter-toggle::after { content: "Fechar filtros"; }
 .filter-panel[open] > .filter-summary { margin-bottom: 1rem; }
 .filter-grid {
   display: grid;
@@ -698,6 +715,15 @@ section[id] { scroll-margin-top: 1.5rem; }
 .filter-options legend { margin-bottom: 0.375rem; color: var(--muted); font-size: 0.875rem; }
 .check-option { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.5rem; font-size: 0.9375rem; }
 .filter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.filter-more { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+.filter-more-summary { width: fit-content; cursor: pointer; color: var(--muted); font-size: 0.875rem; font-weight: 700; }
+.filter-more-body {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.875rem;
+  margin-top: 0.75rem;
+}
 .empty-state {
   border: 1px dashed var(--route-muted);
   border-radius: 1rem;
@@ -772,6 +798,7 @@ section[id] { scroll-margin-top: 1.5rem; }
   .route-stop-detail { margin-top: 0.125rem; }
   .panel-hint { display: none; }
   .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-more-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filter-options { grid-column: 1 / -1; }
   .filter-actions { grid-column: 1 / -1; }
 }
@@ -780,6 +807,7 @@ section[id] { scroll-margin-top: 1.5rem; }
   .app-brand { font-size: 1.0625rem; }
   .nav-link { gap: 0.375rem; padding-inline: 0.55rem; }
   .filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .filter-more-body { grid-template-columns: minmax(0, 1fr); }
   .filter-options, .filter-actions { grid-column: auto; }
 }
 

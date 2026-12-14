@@ -34,8 +34,8 @@
             </div>
             <div class="settings-row-control">
               <form method="post" action="/configuracoes/tema" class="seg-group">
-                <button type="submit" name="tema" value="light" class="seg {{ 'seg-active' if theme != 'dark' else '' }}">Claro</button>
-                <button type="submit" name="tema" value="dark" class="seg {{ 'seg-active' if theme == 'dark' else '' }}">Escuro</button>
+                <button type="submit" name="tema" value="light" class="seg {{ 'seg-active' if theme != 'dark' else '' }}" aria-pressed="{{ 'true' if theme != 'dark' else 'false' }}">Claro</button>
+                <button type="submit" name="tema" value="dark" class="seg {{ 'seg-active' if theme == 'dark' else '' }}" aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">Escuro</button>
               </form>
             </div>
           </div>

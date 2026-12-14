@@ -146,7 +146,12 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         return request.headers.get("HX-Request") == "true"
 
     @app.get("/", response_class=HTMLResponse)
-    def hoje(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+    def hoje(
+        request: Request,
+        conn: sqlite3.Connection = Depends(get_conn),
+        erro: str | None = None,
+        registro: dict | None = None,
+    ):
         today = date.today()
         meta = int(db.get_setting(request.app.state.real_conn, "weekly_goal", "150") or 150)
         logs = progress.logs_for(conn, today)
@@ -170,7 +175,8 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
                 onboarding=(analyses == 0 and not logs) or request.query_params.get("intro") == "1",
                 hoje_iso=today.isoformat(),
                 min_date=(today - timedelta(days=30)).isoformat(),
-                erro=request.query_params.get("erro"),
+                erro=erro or request.query_params.get("erro"),
+                registro=registro or {},
                 wanikani=WaniKaniStatus.from_db(conn, wk(request).configured),
                 renshuu=RenshuuStatus.from_db(conn, rs(request).configured),
             ),
@@ -178,19 +184,21 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
 
     @app.post("/hoje/registrar")
     def hoje_registrar(
+        request: Request,
         categoria: str = Form("reading"), minutos: int = Form(...), nota: str = Form(""),
         dia: str = Form(""), conn: sqlite3.Connection = Depends(get_conn),
     ):
         valid = {key for key, _ in progress.CATEGORIES}
+        values = {"categoria": categoria, "minutos": minutos, "dia": dia, "nota": nota}
         try:
             day = date.fromisoformat(dia) if dia else date.today()
         except ValueError:
-            return RedirectResponse("/?erro=registro#registro", status_code=303)
+            return hoje(request, conn, erro="registro", registro=values)
         if (
             categoria not in valid or not 1 <= minutos <= 600
             or day > date.today() or day < date.today() - timedelta(days=30)
         ):
-            return RedirectResponse("/?erro=registro#registro", status_code=303)
+            return hoje(request, conn, erro="registro", registro=values)
         progress.add_log(conn, day, categoria, minutos, nota)
         return RedirectResponse("/#registro", status_code=303)
 

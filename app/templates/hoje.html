@@ -8,7 +8,8 @@
       <h1>Hoje</h1>
       <p>Seu mapa de estudo. Escolha um caminho; nenhum é obrigatório.</p>
     </div>
-    <a href="#registro" class="btn btn-primary">Registrar estudo</a>
+    <button type="button" class="btn btn-primary"
+            onclick="document.getElementById('registro-dialog').showModal()">Registrar estudo</button>
   </header>
 
   {% if onboarding %}
@@ -40,8 +41,9 @@
       <span class="study-route-note">Seu progresso, sem cobrança</span>
     </div>
     <ul class="route-steps">
-      <li class="route-step is-current">
-        <a href="#registro" class="route-stop">
+      <li class="route-step">
+        <a href="#registro" class="route-stop"
+           onclick="event.preventDefault(); document.getElementById('registro-dialog').showModal()">
           <span class="route-stop-mark" aria-hidden="true"></span>
           <span>
             <span class="route-stop-title">Registrar</span>
@@ -78,6 +80,71 @@
       </li>
     </ul>
   </section>
+
+  <dialog id="registro-dialog" class="registro-dialog" aria-labelledby="registro-titulo"
+          onclick="if (event.target === this) this.close()">
+  <section id="registro" class="panel register-panel" aria-labelledby="registro-titulo">
+    <div class="panel-head">
+      <div>
+        <h2 id="registro-titulo">Registrar estudo</h2>
+        <p class="panel-hint">O que você fez hoje, mesmo que pouco.</p>
+      </div>
+      <button type="button" class="dialog-close" aria-label="Fechar"
+              onclick="document.getElementById('registro-dialog').close()">×</button>
+    </div>
+
+    {% if erro == 'registro' %}
+    <p class="form-error" role="alert">Registro inválido: use 1–600 minutos e uma data dos últimos 30 dias.</p>
+    {% endif %}
+
+    {% set reg = registro or {} %}
+    <form method="post" action="/hoje/registrar" class="register-form"
+          hx-post="/hoje/registrar" hx-target="#registro" hx-select="#registro" hx-select-oob="#meta-painel:outerHTML" hx-swap="outerHTML"
+          hx-disabled-elt="find button">
+      <label>Atividade
+        <select name="categoria" class="field">
+          {% for key, label in categorias %}<option value="{{ key }}" {% if reg.get('categoria') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Duração (min)
+        <input name="minutos" type="number" min="1" max="600" required class="field tabular-nums" placeholder="20"
+               value="{{ reg.get('minutos', '') }}" autofocus>
+      </label>
+      <label>Data
+        <input name="dia" type="date" value="{{ reg.get('dia') or hoje_iso }}" min="{{ min_date }}" max="{{ hoje_iso }}" class="field">
+      </label>
+      <label class="register-note">Detalhes (opcional)
+        <input name="nota" class="field" placeholder="ex.: episódio 3 do podcast" value="{{ reg.get('nota', '') }}">
+      </label>
+      <button type="submit" class="btn btn-primary register-submit">Registrar</button>
+    </form>
+
+    <div class="register-list">
+      <h3 class="register-list-title">Registros de hoje</h3>
+      {% if logs %}
+      <ul class="log-list">
+        {% for log in logs %}
+        <li class="log-row">
+          <span class="log-main">
+            <strong>{{ categoria_label.get(log.category, log.category) }}</strong>
+            <span class="log-minutes">· {{ log.minutes }} min</span>
+            {% if log.note %}<span class="log-note">{{ log.note }}</span>{% endif %}
+          </span>
+          <form method="post" action="/hoje/registrar/{{ log.id }}/excluir"
+                hx-post="/hoje/registrar/{{ log.id }}/excluir" hx-target="#registro" hx-select="#registro" hx-select-oob="#meta-painel:outerHTML" hx-swap="outerHTML"
+                hx-confirm="Excluir este registro?">
+            <button type="submit" class="log-delete">excluir</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty-state mt-3 text-sm">Nada registrado hoje. Seu primeiro registro pode ser pequeno.</p>
+      {% endif %}
+    </div>
+  </section>
+  </dialog>
+  <noscript><style>#registro-dialog { display: block; position: static; width: auto; max-height: none; }</style></noscript>
 
   <div class="today-grid">
     <section class="panel" aria-labelledby="fontes-agora">
@@ -168,59 +235,6 @@
     </section>
   </div>
 
-  <section id="registro" class="panel register-panel" aria-labelledby="registro-titulo">
-    <div class="panel-head">
-      <h2 id="registro-titulo">Registrar estudo</h2>
-      <p class="panel-hint">O que você fez hoje, mesmo que pouco.</p>
-    </div>
-
-    {% if erro == 'registro' %}
-    <p class="form-error" role="alert">Registro inválido: use 1–600 minutos e uma data dos últimos 30 dias.</p>
-    {% endif %}
-
-    <form method="post" action="/hoje/registrar" class="register-form"
-          hx-post="/hoje/registrar" hx-target="#registro" hx-select="#registro" hx-select-oob="#meta-painel:outerHTML" hx-swap="outerHTML">
-      <label>Atividade
-        <select name="categoria" class="field">
-          {% for key, label in categorias %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
-        </select>
-      </label>
-      <label>Duração (min)
-        <input name="minutos" type="number" min="1" max="600" required class="field tabular-nums" placeholder="20">
-      </label>
-      <label>Data
-        <input name="dia" type="date" value="{{ hoje_iso }}" min="{{ min_date }}" max="{{ hoje_iso }}" class="field">
-      </label>
-      <label class="register-note">Detalhes (opcional)
-        <input name="nota" class="field" placeholder="ex.: episódio 3 do podcast">
-      </label>
-      <button type="submit" class="btn btn-primary register-submit">Registrar</button>
-    </form>
-
-    <div class="register-list">
-      <h3 class="register-list-title">Registros de hoje</h3>
-      {% if logs %}
-      <ul class="log-list">
-        {% for log in logs %}
-        <li class="log-row">
-          <span class="log-main">
-            <strong>{{ categoria_label.get(log.category, log.category) }}</strong>
-            <span class="log-minutes">· {{ log.minutes }} min</span>
-            {% if log.note %}<span class="log-note">{{ log.note }}</span>{% endif %}
-          </span>
-          <form method="post" action="/hoje/registrar/{{ log.id }}/excluir"
-                hx-post="/hoje/registrar/{{ log.id }}/excluir" hx-target="#registro" hx-select="#registro" hx-select-oob="#meta-painel:outerHTML" hx-swap="outerHTML">
-            <button type="submit" class="log-delete">excluir</button>
-          </form>
-        </li>
-        {% endfor %}
-      </ul>
-      {% else %}
-      <p class="empty-state mt-3 text-sm">Nada registrado hoje. Seu primeiro registro pode ser pequeno.</p>
-      {% endif %}
-    </div>
-  </section>
-
   <section id="progresso" class="progress-section" aria-labelledby="progresso-titulo">
     <div class="section-head">
       <h2 id="progresso-titulo">Seu progresso</h2>
@@ -291,6 +305,14 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 (function () {
+  const registroDialog = document.getElementById("registro-dialog");
+  registroDialog.addEventListener("htmx:afterRequest", (event) => {
+    if (event.detail.successful
+        && event.detail.requestConfig?.path === "/hoje/registrar"
+        && !document.querySelector("#registro .form-error")) {
+      registroDialog.close();
+    }
+  });
   const charts = {
     tempo: {{ charts.tempo|tojson }},
     vocab: {{ charts.vocab|tojson }},

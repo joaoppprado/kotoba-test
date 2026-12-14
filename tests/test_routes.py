@@ -98,6 +98,7 @@ def test_hoje_register_updates_goal_panel(client):
     page = client.get("/").text
     assert 'id="meta-painel"' in page
     assert 'hx-select-oob="#meta-painel:outerHTML"' in page
+    assert '<dialog id="registro-dialog"' in page
 
 
 def test_theme_defaults_to_dark(client):
@@ -448,6 +449,16 @@ def test_hoje_registro_invalido(client):
     assert "Registro inválido" in response.text
 
 
+def test_hoje_registro_invalido_preserva_valores(client):
+    response = client.post(
+        "/hoje/registrar",
+        data={"categoria": "reading", "minutos": 0, "dia": date.today().isoformat(), "nota": "rascunho"},
+    )
+    assert "Registro inválido" in response.text
+    assert 'value="rascunho"' in response.text
+    assert '<option value="reading" selected>' in response.text
+
+
 def test_meta_semanal_setting(client):
     client.post("/configuracoes/meta", data={"minutos": 200})
     assert "de 200 minutos" in client.get("/").text
@@ -575,6 +586,13 @@ def test_card_actions_keep_filters_and_swap_feed(client):
     page = client.get("/descobrir?ordem=coverage").text
     assert 'hx-select="#feed"' in page
     assert 'name="voltar" value="/descobrir?ordem=coverage"' in page
+
+
+def test_secondary_filters_are_grouped(client):
+    page = client.get("/descobrir").text
+    assert "Mais filtros" in page
+    assert 'name="dur_max"' in page
+    assert 'name="legenda"' in page
 
 
 def test_feedback_muda_ordem(client, app):
