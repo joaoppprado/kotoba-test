@@ -5,6 +5,7 @@ import sqlite3
 import uuid
 from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, Form, HTTPException, Request
@@ -329,7 +330,10 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         if is_htmx(request) and not voltar:
             return templates.TemplateResponse(
                 request=request, name="partials/analysis_result.html",
-                context={"request": request, "result": result, "analysis_id": analysis_id},
+                context={
+                    "request": request, "result": result, "analysis_id": analysis_id,
+                    "history": service.list_analyses(conn), "history_oob": True,
+                },
             )
         return RedirectResponse(
             safe_back(voltar) if voltar else f"/analisar/historico/{analysis_id}", status_code=303
@@ -575,9 +579,11 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
     @app.get("/descobrir/progresso", response_class=HTMLResponse)
     def descobrir_progresso(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
         counts = discovery.job_counts(conn)
+        current = urlsplit(request.headers.get("HX-Current-URL") or "/descobrir")
+        voltar = current.path + (f"?{current.query}" if current.query else "")
         return templates.TemplateResponse(
             request=request, name="partials/progress.html",
-            context={"request": request, "counts": counts},
+            context={"request": request, "counts": counts, "voltar": voltar},
         )
 
     @app.post("/descobrir/manual")

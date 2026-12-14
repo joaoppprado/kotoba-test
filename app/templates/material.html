@@ -157,7 +157,7 @@
           hx-post="/materiais/{{ material.id }}/legenda">
       <label for="texto">Colar uma legenda ou texto</label>
       <textarea id="texto" name="texto" rows="8" maxlength="{{ max_chars }}"
-                class="field mt-2 font-jp"
+                class="field mt-2 font-jp" hx-preserve="true"
                 placeholder="Cole aqui a legenda do vídeo ou o texto do artigo.">{% if subtitle and not analysis %}{{ subtitle.text }}{% endif %}</textarea>
       <div class="material-subtitle-actions">
         <button type="submit" class="btn btn-primary">Salvar e analisar</button>

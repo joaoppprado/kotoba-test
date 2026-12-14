@@ -155,7 +155,7 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="meta-titulo">
+    <section class="panel" aria-labelledby="meta-titulo" id="meta-painel">
       <div class="panel-head">
         <h2 id="meta-titulo">Meta da semana</h2>
       </div>
@@ -179,7 +179,7 @@
     {% endif %}
 
     <form method="post" action="/hoje/registrar" class="register-form"
-          hx-post="/hoje/registrar" hx-target="#registro" hx-select="#registro" hx-swap="outerHTML">
+          hx-post="/hoje/registrar" hx-target="#registro" hx-select="#registro" hx-select-oob="#meta-painel:outerHTML" hx-swap="outerHTML">
       <label>Atividade
         <select name="categoria" class="field">
           {% for key, label in categorias %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
@@ -209,7 +209,7 @@
             {% if log.note %}<span class="log-note">{{ log.note }}</span>{% endif %}
           </span>
           <form method="post" action="/hoje/registrar/{{ log.id }}/excluir"
-                hx-post="/hoje/registrar/{{ log.id }}/excluir" hx-target="#registro" hx-select="#registro" hx-swap="outerHTML">
+                hx-post="/hoje/registrar/{{ log.id }}/excluir" hx-target="#registro" hx-select="#registro" hx-select-oob="#meta-painel:outerHTML" hx-swap="outerHTML">
             <button type="submit" class="log-delete">excluir</button>
           </form>
         </li>

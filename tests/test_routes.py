@@ -70,6 +70,7 @@ def test_mark_known_recalculates(client, app):
     assert response.status_code == 200
     after = coverage(response.text)
     assert after is not None and before is not None and after > before
+    assert 'hx-swap-oob="innerHTML"' in response.text
     assert 'value="猫"' not in response.text
     conn = sqlite3.connect(app.state.paths.real_db)
     row = conn.execute("SELECT status, origin FROM word_knowledge WHERE lemma_norm='猫'").fetchone()
@@ -91,6 +92,12 @@ def test_ignore_then_undo(client):
     )
     assert response.status_code == 200
     assert '<span class="font-jp">猫</span>' not in response.text
+
+
+def test_hoje_register_updates_goal_panel(client):
+    page = client.get("/").text
+    assert 'id="meta-painel"' in page
+    assert 'hx-select-oob="#meta-painel:outerHTML"' in page
 
 
 def test_theme_defaults_to_dark(client):
@@ -366,15 +373,16 @@ def test_progress_partial_refreshes_feed_when_done(client, app):
     conn = sqlite3.connect(app.state.paths.real_db)
     conn.execute("INSERT INTO jobs (kind, ref_id, status, created_at) VALUES ('analyze_material', 1, 'pending', 'x')")
     conn.commit()
-    response = client.get("/descobrir/progresso")
+    headers = {"HX-Current-URL": "http://127.0.0.1:8000/descobrir?fonte=3"}
+    response = client.get("/descobrir/progresso", headers=headers)
     assert "na fila" in response.text
     assert 'hx-trigger="load"' not in response.text
     assert response.headers.get("HX-Refresh") is None
     conn.execute("UPDATE jobs SET status='done'")
     conn.commit()
-    response = client.get("/descobrir/progresso")
+    response = client.get("/descobrir/progresso", headers=headers)
     assert 'hx-swap-oob="outerHTML"' in response.text
-    assert 'hx-select="#feed"' in response.text
+    assert 'hx-get="/descobrir?fonte=3"' in response.text
     assert response.headers.get("HX-Refresh") is None
 
 
