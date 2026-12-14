@@ -204,7 +204,7 @@
             </div>
             <p class="service-meta">
               {% if renshuu.today_all is not none %}hoje {{ renshuu.today_all }} · total {{ renshuu.total }} · streak {{ renshuu.streak }} · {% endif %}
-              {{ renshuu_terms }} termos no cache
+              {{ renshuu_terms }} {{ 'termo' if renshuu_terms == 1 else 'termos' }} no cache
               {% if renshuu.last_sync %}· sincronizado em {{ renshuu.last_sync[:16]|replace('T', ' ') }}{% endif %}
             </p>
             {% if renshuu.has_cache %}
@@ -277,7 +277,7 @@
                     <span class="chip {{ 'chip-ideal' if s.enabled else 'chip-na' }}">{{ 'ativa' if s.enabled else 'desligada' }}</span>
                   </p>
                   <p class="settings-item-meta">
-                    {{ 'YouTube' if s.kind == 'youtube_channel' else 'RSS' }} · {{ s.materials }} materiais{% if s.last_fetch_at %} · última busca {{ s.last_fetch_at[:10] }}{% endif %}
+                    {{ 'YouTube' if s.kind == 'youtube_channel' else 'RSS' }} · {{ s.materials }} {{ 'material' if s.materials == 1 else 'materiais' }}{% if s.last_fetch_at %} · última busca {{ s.last_fetch_at[:10] }}{% endif %}
                   </p>
                   {% if s.last_error %}<p class="settings-item-error">{{ s.last_error }}</p>{% endif %}
                 </div>

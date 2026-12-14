@@ -14,7 +14,7 @@
         <span class="history-preview font-jp" lang="ja">{{ h.preview }}</span>
         <span class="history-meta">
           <time datetime="{{ h.created_at }}">{{ h.created_at[:10] }}</time>
-          <span class="tabular-nums">{{ h.coverage if h.coverage is not none else 'n/d' }}%</span>
+          <span class="tabular-nums">{{ h.coverage ~ '%' if h.coverage is not none else 'n/d' }}</span>
         </span>
       </a>
     </li>

@@ -7,7 +7,7 @@
   <div class="result-summary">
     <div class="result-score">
       <span id="resumo" class="result-score-value">
-        {{ '%.1f'|format(result.coverage) if result.coverage is not none else 'n/d' }}<span>%</span>
+        {% if result.coverage is not none %}{{ '%.1f'|format(result.coverage) }}<span>%</span>{% else %}n/d{% endif %}
       </span>
       <span class="result-score-label">de cobertura estimada</span>
       <span class="chip chip-{{ result.band }}">{{ band_label }}</span>
@@ -22,7 +22,7 @@
     <span><span class="dot state-unknown" aria-hidden="true"></span>novo</span>
     <span><span class="dot state-ignored" aria-hidden="true"></span>ignorado</span>
     <span><span class="dot state-neutral" aria-hidden="true"></span>neutro</span>
-    <span class="result-lexical">palavras únicas: {{ '%.1f'|format(result.lexical_coverage) if result.lexical_coverage is not none else 'n/d' }}%</span>
+    <span class="result-lexical">palavras únicas: {{ '%.1f'|format(result.lexical_coverage) ~ '%' if result.lexical_coverage is not none else 'n/d' }}</span>
   </div>
 
   <div class="result-text font-jp" lang="ja">

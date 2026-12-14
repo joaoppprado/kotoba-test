@@ -164,8 +164,8 @@
           </div>
           {% if wanikani.reviews is not none %}
           <div class="source-stats">
-            <span class="source-stat"><b>{{ wanikani.reviews }}</b><small>revisões</small></span>
-            <span class="source-stat"><b>{{ wanikani.lessons }}</b><small>lições</small></span>
+            <span class="source-stat"><b>{{ wanikani.reviews }}</b><small>revis{{ 'ão' if wanikani.reviews == 1 else 'ões' }}</small></span>
+            <span class="source-stat"><b>{{ wanikani.lessons }}</b><small>li{{ 'ção' if wanikani.lessons == 1 else 'ções' }}</small></span>
           </div>
           {% if wanikani.error %}
           <p class="source-warning">Não consegui atualizar agora; mostrando os últimos dados.</p>
@@ -194,8 +194,8 @@
           </div>
           {% if renshuu.has_cache %}
           <div class="source-stats">
-            <span class="source-stat"><b>{{ renshuu.reviews }}</b><small>revisões</small></span>
-            <span class="source-stat"><b>{{ renshuu.new }}</b><small>itens novos</small></span>
+            <span class="source-stat"><b>{{ renshuu.reviews }}</b><small>revis{{ 'ão' if renshuu.reviews == 1 else 'ões' }}</small></span>
+            <span class="source-stat"><b>{{ renshuu.new }}</b><small>{{ 'item novo' if renshuu.new == 1 else 'itens novos' }}</small></span>
           </div>
           <p class="source-meta">
             hoje {{ renshuu.today_all or 0 }} · total {{ renshuu.total or 0 }}{% if renshuu.streak %} · {{ renshuu.streak }} dias{% endif %}
@@ -225,12 +225,18 @@
     <section class="panel" aria-labelledby="meta-titulo" id="meta-painel">
       <div class="panel-head">
         <h2 id="meta-titulo">Meta da semana</h2>
+        <a href="/configuracoes#faixa" class="panel-link">Configurar</a>
       </div>
-      {% set pct = (semana_minutos / meta * 100) if meta else 0 %}
+      {% if meta %}
+      {% set pct = semana_minutos / meta * 100 %}
       <p class="goal-number">{{ semana_minutos }} <small>de {{ meta }} minutos</small></p>
-      <div class="goal-track" role="progressbar" aria-label="Meta semanal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ 100 if pct > 100 else pct|round(0) }}" aria-valuetext="{{ semana_minutos }} de {{ meta }} minutos nesta semana">
-        <div class="goal-fill" style="width: {{ 100 if pct > 100 else pct|round(0) }}%"></div>
+      <div class="goal-track" role="progressbar" aria-label="Meta semanal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ 100 if pct > 100 else pct|round(0)|int }}" aria-valuetext="{{ semana_minutos }} de {{ meta }} minutos nesta semana">
+        <div class="goal-fill" style="width: {{ 100 if pct > 100 else pct|round(0)|int }}%"></div>
       </div>
+      {% else %}
+      <p class="goal-number">{{ semana_minutos }} <small>minutos nesta semana</small></p>
+      <p class="goal-note">Sem meta definida.</p>
+      {% endif %}
       <p class="goal-note"><strong>{{ streak }} dia{{ 's' if streak != 1 else '' }} seguido{{ 's' if streak != 1 else '' }}</strong> · sem pressão</p>
     </section>
   </div>
@@ -281,7 +287,7 @@
         </figcaption>
         {% if charts.vocab %}
         <div class="chart-canvas"><canvas id="chart-vocab" role="img" aria-label="Palavras conhecidas ao longo do tempo"></canvas></div>
-        <p class="sr-only">{{ charts.vocab|length }} pontos; último valor {{ charts.vocab[-1]['value'] }} palavras conhecidas.</p>
+        <p class="sr-only">{{ charts.vocab|length }} ponto{{ 's' if charts.vocab|length != 1 }}; último valor {{ charts.vocab[-1]['value'] }} palavra{{ 's' if charts.vocab[-1]['value'] != 1 }} conhecida{{ 's' if charts.vocab[-1]['value'] != 1 }}.</p>
         {% else %}
         <p class="empty-state chart-empty">Marque palavras como “já sei” no Analisar para acompanhar esse progresso.</p>
         {% endif %}
@@ -374,8 +380,8 @@
         labels: charts.tempo.map((d) => d.label),
         datasets: [{
           data: charts.tempo.map((d) => d.value),
-          backgroundColor: alpha(known, 0.55),
-          hoverBackgroundColor: known,
+          backgroundColor: alpha(accent, 0.55),
+          hoverBackgroundColor: accent,
           borderRadius: 3,
           maxBarThickness: 18
         }]
@@ -392,8 +398,8 @@
         labels: charts.vocab.map((d) => d.label),
         datasets: [{
           data: charts.vocab.map((d) => d.value),
-          borderColor: accent,
-          backgroundColor: alpha(accent, 0.12),
+          borderColor: known,
+          backgroundColor: alpha(known, 0.12),
           fill: true,
           tension: 0.25,
           pointRadius: 0,

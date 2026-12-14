@@ -11,6 +11,6 @@
     </span>
     analisando {{ counts.pending + counts.running }} na fila
   </span>
-  <span class="tabular-nums">{{ counts.done }} concluídas{% if counts.failed %} · {{ counts.failed }} falharam{% endif %}</span>
+  <span class="tabular-nums">{{ counts.done }} {{ 'concluída' if counts.done == 1 else 'concluídas' }}{% if counts.failed %} · {{ counts.failed }} {{ 'falhou' if counts.failed == 1 else 'falharam' }}{% endif %}</span>
 </div>
 {% endif %}

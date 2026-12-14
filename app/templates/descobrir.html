@@ -134,7 +134,7 @@
   <details class="disclosure">
     <summary class="disclosure-summary">
       <span class="disclosure-title">Sem análise</span>
-      <span class="disclosure-count">{{ feed.unanalyzed|length }} materiais</span>
+      <span class="disclosure-count">{{ feed.unanalyzed|length }} {{ 'material' if feed.unanalyzed|length == 1 else 'materiais' }}</span>
       <span class="disclosure-chevron" aria-hidden="true"></span>
     </summary>
     <p class="disclosure-note">Estes materiais ainda não têm análise. Abra um para colar o texto manualmente.</p>
