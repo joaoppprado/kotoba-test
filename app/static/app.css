@@ -43,11 +43,15 @@ html {
 }
 
 body {
+  background: var(--paper);
+  color: var(--ink);
   caret-color: var(--accent);
   font-size: 1rem;
   line-height: 1.55;
   text-rendering: optimizeLegibility;
 }
+p, li, dd { text-wrap: pretty; }
+.text-muted { color: var(--muted); }
 
 ::selection {
   color: var(--ink);
@@ -587,6 +591,7 @@ body:has(.registro-dialog[open]) { overflow: hidden; }
 .chart-panel h3 { margin: 0; font-size: 1rem; font-weight: 600; }
 .chart-canvas { height: 10rem; margin-top: 0.75rem; }
 .chart-empty { margin-top: 1rem; font-size: 0.9375rem; }
+.empty-state.chart-empty { border: 0; border-top: 1px dashed var(--route-muted); border-radius: 0; background: transparent; padding: 0.875rem 0 0; }
 .chart-caption-note { color: var(--muted); font-size: 0.8125rem; }
 
 .onboarding-panel { margin-top: 1.5rem; }
@@ -768,8 +773,9 @@ section[id] { scroll-margin-top: 1.5rem; }
 .tok-ignored { color: var(--ignored); text-decoration: line-through; text-decoration-style: dotted; }
 .tok-neutral { color: inherit; }
 
-.htmx-request .htmx-indicator { opacity: 1; }
-.htmx-indicator { opacity: 0; transition: opacity 140ms ease; }
+.htmx-indicator { display: none; }
+.htmx-request .htmx-indicator { display: inline; }
+button:disabled { opacity: 0.55; cursor: progress; }
 
 @media (max-width: 760px) {
   .app-header-inner { flex-wrap: wrap; gap: 0.25rem 1rem; padding-inline: 1rem; }
@@ -816,7 +822,7 @@ section[id] { scroll-margin-top: 1.5rem; }
   border-bottom: 1px solid color-mix(in srgb, var(--warning) 35%, var(--line));
   background: color-mix(in srgb, var(--warning) 12%, var(--surface));
   color: var(--ink);
-  padding-block: 0.6rem;
+  padding-block: 0.75rem;
 }
 .demo-banner-inner {
   width: min(100% - 2rem, 76rem);

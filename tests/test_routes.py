@@ -426,6 +426,19 @@ def test_marking_word_known_propagates_to_other_materials(client, app):
     assert stale == 0
 
 
+def test_cross_origin_post_is_rejected(client, app):
+    data = {"categoria": "reading", "minutos": 10, "dia": date.today().isoformat()}
+    response = client.post("/hoje/registrar", data=data, headers={"Origin": "https://evil.example"})
+    assert response.status_code == 403
+    assert sqlite3.connect(app.state.paths.real_db).execute(
+        "SELECT COUNT(*) FROM study_logs").fetchone()[0] == 0
+    ok = client.post(
+        "/hoje/registrar", data=data, headers={"Origin": "http://testserver"},
+        follow_redirects=False,
+    )
+    assert ok.status_code == 303
+
+
 def test_hoje_registrar_e_excluir(client, app):
     today = date.today().isoformat()
     response = client.post(

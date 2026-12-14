@@ -54,6 +54,7 @@ Optionally, set `WANIKANI_TOKEN`, `RENSHUU_API_KEY`, and `YOUTUBE_API_KEY` as en
 - Study data stays in a local SQLite database.
 - API tokens are read from environment variables and are never displayed in the interface.
 - Demo mode uses a separate database, so exploring it cannot touch your real data.
+- Interface assets are served by the app itself; only material thumbnails load from YouTube.
 
 ## Credits
 

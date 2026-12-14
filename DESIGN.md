@@ -167,6 +167,8 @@ The default dark palette is sumi ink: near-black warm charcoal surfaces with ivo
 - **Micro** (0.75–0.8125rem): Footnotes, counters, and legal text.
 - **Japanese reading text**: Japanese fallback stack; long passages use a 2–2.1 line-height.
 
+Exact sizes live in `app.css`; the ranges above describe intent. When the two disagree, the stylesheet wins until the ramp is deliberately revised.
+
 ## Layout
 
 Pages use a centered content column capped at 76rem; the analysis surface can reach 80rem, and material detail is capped at 60rem. The main wrapper keeps 1rem side gutters and 2.5rem/4rem vertical padding, tightening on narrow screens.
@@ -175,11 +177,11 @@ The header keeps brand, primary navigation, and connection status together. At 7
 
 ## Elevation & Depth
 
-The system is flat: there are no box shadows in the implemented stylesheet. Borders and surface/background shifts distinguish panels, and the only "lift" is a 2px translate on material-card hover. Depth stays structural and quiet; do not add ambient or floating-card shadows.
+The system is flat: panel depth comes from borders and surface/background shifts, and the only lift outside the modal is a 2px translate on material-card hover. The one exception is the registration modal (`dialog`), which uses a soft two-layer shadow and a 2px blurred, darkened backdrop to separate it from the page. Do not add ambient or floating-card shadows anywhere else.
 
 ## Shapes
 
-Controls use 0.75rem corners; study, analysis, and settings panels use 1.25rem; material cards use 1.125rem. Navigation, chips, segmented controls, filter pills, and pagers are pill-shaped. Route stops are circular markers connected by a 3px line; thumbnails are 16:9. Borders are thin and low-contrast, with a dashed outline reserved for empty states. Avoid ornamental clipping or extra geometric framing.
+Controls use 0.75rem corners; study, analysis, and settings panels use 1.25rem; material cards use 1.125rem. Navigation, chips, segmented controls, filter pills, and pagers are pill-shaped. Route stops are circular markers connected by a 3px line; thumbnails are 16:9. Borders are thin and low-contrast, with a dashed outline reserved for empty states. Avoid ornamental clipping or extra geometric framing. Exact radii live in `app.css`; the values above name the dominant shapes, and small controls may use tighter corners.
 
 ## Components
 
@@ -198,7 +200,7 @@ Components stay recognizable as standard web controls. Their identity comes from
 ### Cards / Containers
 - **Corner Style:** Material cards 1.125rem; panels 1.25rem.
 - **Background:** Surface over the page canvas, with a 1px line border.
-- **Shadow Strategy:** None; see Elevation & Depth.
+- **Shadow Strategy:** None for panels and cards; the registration modal is the only shadowed surface. See Elevation & Depth.
 - **Border:** Material-card hover shifts the border toward vermilion and lifts 2px.
 - **Internal Padding:** Panels 1.25–1.5rem; material-card content 1rem.
 
@@ -211,7 +213,7 @@ Components stay recognizable as standard web controls. Their identity comes from
 Primary navigation is a horizontal set of familiar links. Links are muted at rest; the active item is a solid vermilion pill with contrasting text and a stop marker. At the narrow breakpoint the nav wraps below the brand. Settings adds a sticky section index: a vertical list on desktop, wrapping pills on mobile.
 
 ### Study Route Map
-Four independent, named stops connect along a 3px line on desktop and a vertical line on narrow screens. The line draws in once on load and the stops settle in sequence. The current stop is filled vermilion with a soft ring; every stop keeps a textual title and detail. The line communicates available paths, not a mandatory order.
+Four independent, named stops connect along a 3px line on desktop and a vertical line on narrow screens. The line draws in once on load and the stops settle in sequence. All stops share the same weight; every stop keeps a textual title and detail. The line communicates available paths, not a mandatory order or a current position.
 
 ### Settings Panel
 A bordered 1.25rem panel with a header (title plus short description) and a body of setting rows. Each row pairs a title and explanation with its control, separated by 1px lines. Sub-blocks use the same rhythm for lists, forms, and disclosures. This is the standard container for configuration surfaces.
@@ -232,6 +234,6 @@ A bordered 1.25rem panel with a header (title plus short description) and a body
 ### Don't:
 - **Don't** turn the map into a required sequence, streak pressure, or a progress gate.
 - **Don't** add technical density or excessive decoration, including decorative transit diagrams beyond the implemented route pattern.
-- **Don't** add shadows, gradients, glass effects, or UI components that are not established in the rendered system.
+- **Don't** add shadows outside the registration modal, gradients, glass effects, or UI components that are not established in the rendered system.
 - **Don't** use color alone to communicate status or route state.
 - **Don't** introduce a second saturated accent or use the vermilion as a purely decorative fill.

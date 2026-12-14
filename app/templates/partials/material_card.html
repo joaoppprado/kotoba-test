@@ -2,7 +2,7 @@
 <article class="material-card">
   <a href="/materiais/{{ m.id }}" class="material-thumb" aria-label="Abrir material: {{ m.title }}">
     {% if m.thumbnail_url %}
-    <img src="{{ m.thumbnail_url }}" alt="" loading="lazy">
+    <img src="{{ m.thumbnail_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
     {% else %}
     <span class="material-thumb-placeholder">Miniatura indisponível</span>
     {% endif %}
@@ -61,7 +61,7 @@
         <input type="hidden" name="voltar" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
         <button type="submit" class="btn btn-ghost">{{ 'desmarcar' if m.watched else 'assistido' }}</button>
       </form>
-      <a href="{{ m.url }}" target="_blank" rel="noreferrer" class="material-open">abrir ↗</a>
+      <a href="{{ m.url }}" target="_blank" rel="noreferrer" class="material-open">abrir ↗<span class="sr-only"> (abre em nova aba)</span></a>
     </div>
   </div>
 </article>

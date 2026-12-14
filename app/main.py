@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sudachipy import dictionary as sudachi_dictionary
@@ -53,6 +53,15 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
     tok = tokenizer or sudachi_dictionary.Dictionary(dict="core").tokenizer()
 
     app = FastAPI(title="kotoba", docs_url=None, redoc_url=None)
+
+    @app.middleware("http")
+    async def same_origin(request: Request, call_next):
+        if request.method not in ("GET", "HEAD", "OPTIONS"):
+            origin = request.headers.get("origin")
+            if origin and urlsplit(origin).netloc != request.headers.get("host"):
+                return Response(status_code=403)
+        return await call_next(request)
+
     app.state.paths = paths
     app.state.real_conn = real_conn
     app.state.lookup = lookup

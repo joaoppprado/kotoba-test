@@ -182,7 +182,7 @@
           </p>
           {% endif %}
           <div class="source-links">
-            <a href="https://www.wanikani.com/dashboard" target="_blank" rel="noreferrer">abrir WaniKani</a>
+            <a href="https://www.wanikani.com/dashboard" target="_blank" rel="noreferrer">abrir WaniKani<span class="sr-only"> (abre em nova aba)</span></a>
             <a href="/configuracoes">{% if wanikani.state == 'sem_token' %}configurar{% else %}sincronizar{% endif %}</a>
           </div>
         </article>
@@ -215,7 +215,7 @@
           </p>
           {% endif %}
           <div class="source-links">
-            <a href="https://www.renshuu.org/" target="_blank" rel="noreferrer">abrir Renshuu</a>
+            <a href="https://www.renshuu.org/" target="_blank" rel="noreferrer">abrir Renshuu<span class="sr-only"> (abre em nova aba)</span></a>
             <a href="/configuracoes">{% if renshuu.state == 'sem_token' %}configurar{% else %}sincronizar{% endif %}</a>
           </div>
         </article>
@@ -267,7 +267,8 @@
           <span class="chart-caption-note">12 semanas</span>
         </figcaption>
         {% if charts.tempo|sum(attribute='value') %}
-        <div class="chart-canvas"><canvas id="chart-tempo" aria-label="Minutos de estudo por semana"></canvas></div>
+        <div class="chart-canvas"><canvas id="chart-tempo" role="img" aria-label="Minutos de estudo por semana"></canvas></div>
+        <p class="sr-only">{{ charts.tempo|length }} semanas; total {{ charts.tempo|sum(attribute='value') }} minutos; última semana {{ charts.tempo[-1]['value'] }}.</p>
         {% else %}
         <p class="empty-state chart-empty">Sem dados ainda. Quando estudar, anote os minutos para começar o acompanhamento.</p>
         {% endif %}
@@ -279,7 +280,8 @@
           <span class="chart-caption-note">ao longo do tempo</span>
         </figcaption>
         {% if charts.vocab %}
-        <div class="chart-canvas"><canvas id="chart-vocab" aria-label="Palavras conhecidas ao longo do tempo"></canvas></div>
+        <div class="chart-canvas"><canvas id="chart-vocab" role="img" aria-label="Palavras conhecidas ao longo do tempo"></canvas></div>
+        <p class="sr-only">{{ charts.vocab|length }} pontos; último valor {{ charts.vocab[-1]['value'] }} palavras conhecidas.</p>
         {% else %}
         <p class="empty-state chart-empty">Marque palavras como “já sei” no Analisar para acompanhar esse progresso.</p>
         {% endif %}
@@ -291,7 +293,8 @@
           <span class="chart-caption-note">por semana</span>
         </figcaption>
         {% if charts.cobertura %}
-        <div class="chart-canvas"><canvas id="chart-cobertura" aria-label="Cobertura média dos materiais consumidos por semana"></canvas></div>
+        <div class="chart-canvas"><canvas id="chart-cobertura" role="img" aria-label="Cobertura média dos materiais consumidos por semana"></canvas></div>
+        <p class="sr-only">{{ charts.cobertura|length }} semanas; última média {{ charts.cobertura[-1]['value'] }}%.</p>
         {% else %}
         <p class="empty-state chart-empty">Marque um material como assistido no Descobrir para ver a cobertura média.</p>
         {% endif %}
@@ -322,7 +325,7 @@
   if (!window.Chart) {
     canvases.forEach((canvas) => {
       const note = document.createElement("p");
-      note.className = "chart-empty text-sm text-muted dark:text-night-muted";
+      note.className = "chart-empty text-sm text-muted";
       note.textContent = "Os gráficos precisam de internet para carregar.";
       canvas.replaceWith(note);
     });

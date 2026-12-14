@@ -324,7 +324,7 @@
                 <li class="settings-item">
                   <span class="settings-item-main">
                     <span class="font-jp" lang="ja">{{ k.display }}</span>
-                    {% if k.reading %}<span class="ml-2 font-jp text-muted dark:text-night-muted text-xs" lang="ja">{{ k.reading }}</span>{% endif %}
+                    {% if k.reading %}<span class="ml-2 font-jp text-muted text-xs" lang="ja">{{ k.reading }}</span>{% endif %}
                   </span>
                   <form method="post" action="/configuracoes/conhecidas/remover">
                     <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">

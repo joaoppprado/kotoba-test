@@ -26,7 +26,7 @@
   </header>
 
   <div class="material-page-actions">
-    <a href="{{ material.url }}" target="_blank" rel="noreferrer" class="btn btn-quiet">abrir ↗</a>
+    <a href="{{ material.url }}" target="_blank" rel="noreferrer" class="btn btn-quiet">abrir ↗<span class="sr-only"> (abre em nova aba)</span></a>
     <form method="post" action="/materiais/{{ material.id }}/salvar" hx-post="/materiais/{{ material.id }}/salvar">
       <input type="hidden" name="voltar" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
       <button type="submit" class="btn btn-ghost">{{ 'remover dos salvos' if material.saved else 'salvar' }}</button>
