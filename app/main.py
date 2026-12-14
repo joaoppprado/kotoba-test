@@ -273,7 +273,11 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
         if is_htmx(request):
             return templates.TemplateResponse(
                 request=request, name="partials/analysis_result.html",
-                context={"request": request, "result": result, "analysis_id": analysis_id, "error": error},
+                context={
+                    "request": request, "result": result, "analysis_id": analysis_id,
+                    "error": error, "history": service.list_analyses(conn),
+                    "history_oob": True,
+                },
             )
         return templates.TemplateResponse(
             request=request, name="analisar.html",
@@ -322,7 +326,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             band_limits(request),
         )
         service.update_analysis(conn, analysis_id, result)
-        if is_htmx(request):
+        if is_htmx(request) and not voltar:
             return templates.TemplateResponse(
                 request=request, name="partials/analysis_result.html",
                 context={"request": request, "result": result, "analysis_id": analysis_id},
@@ -571,14 +575,10 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
     @app.get("/descobrir/progresso", response_class=HTMLResponse)
     def descobrir_progresso(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
         counts = discovery.job_counts(conn)
-        active = counts["pending"] + counts["running"]
-        response = templates.TemplateResponse(
+        return templates.TemplateResponse(
             request=request, name="partials/progress.html",
             context={"request": request, "counts": counts},
         )
-        if active == 0:
-            response.headers["HX-Refresh"] = "true"
-        return response
 
     @app.post("/descobrir/manual")
     def descobrir_manual(

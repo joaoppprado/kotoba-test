@@ -34,32 +34,7 @@
   </div>
 
   <aside class="history-panel" aria-labelledby="historico-titulo">
-    <div id="historico">
-      <div class="history-head">
-        <div>
-          <h2 id="historico-titulo">Histórico</h2>
-          <p>Análises recentes</p>
-        </div>
-        <span class="history-count">{{ history|length }}</span>
-      </div>
-      {% if history %}
-      <ul class="history-list">
-        {% for h in history %}
-        <li>
-          <a href="/analisar/historico/{{ h.id }}" class="history-row">
-            <span class="history-preview font-jp">{{ h.preview }}</span>
-            <span class="history-meta">
-              <time datetime="{{ h.created_at }}">{{ h.created_at[:10] }}</time>
-              <span class="tabular-nums">{{ h.coverage if h.coverage is not none else 'n/d' }}%</span>
-            </span>
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
-      {% else %}
-      <p class="history-empty">Nada analisado ainda. Cole um texto ao lado para começar.</p>
-      {% endif %}
-    </div>
+    {% include "partials/history.html" %}
     <p class="history-note">A cobertura é uma estimativa baseada nas listas que você conectou.</p>
   </aside>
 </div>

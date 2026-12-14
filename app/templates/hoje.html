@@ -178,7 +178,8 @@
     <p class="form-error" role="alert">Registro inválido: use 1–600 minutos e uma data dos últimos 30 dias.</p>
     {% endif %}
 
-    <form method="post" action="/hoje/registrar" class="register-form">
+    <form method="post" action="/hoje/registrar" class="register-form"
+          hx-post="/hoje/registrar" hx-target="#registro" hx-select="#registro" hx-swap="outerHTML">
       <label>Atividade
         <select name="categoria" class="field">
           {% for key, label in categorias %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
@@ -207,7 +208,8 @@
             <span class="log-minutes">· {{ log.minutes }} min</span>
             {% if log.note %}<span class="log-note">{{ log.note }}</span>{% endif %}
           </span>
-          <form method="post" action="/hoje/registrar/{{ log.id }}/excluir">
+          <form method="post" action="/hoje/registrar/{{ log.id }}/excluir"
+                hx-post="/hoje/registrar/{{ log.id }}/excluir" hx-target="#registro" hx-select="#registro" hx-swap="outerHTML">
             <button type="submit" class="log-delete">excluir</button>
           </form>
         </li>

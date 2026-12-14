@@ -1,3 +1,9 @@
+{# shortcut: feed refresh rides on htmx firing "load" in OOB content; if that breaks, switch to an HX-Trigger header. #}
+{% if counts.pending + counts.running == 0 %}
+<div id="job-progress" hx-swap-oob="outerHTML">
+  <div hx-get="/descobrir" hx-trigger="load" hx-target="#feed" hx-select="#feed" hx-swap="outerHTML"></div>
+</div>
+{% else %}
 <div class="job-progress" role="status" aria-live="polite">
   <span class="job-progress-bar">
     <span class="goal-track">
@@ -7,3 +13,4 @@
   </span>
   <span class="tabular-nums">{{ counts.done }} concluídas{% if counts.failed %} · {{ counts.failed }} falharam{% endif %}</span>
 </div>
+{% endif %}

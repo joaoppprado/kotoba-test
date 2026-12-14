@@ -9,11 +9,15 @@
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <a href="/configuracoes#fontes" class="btn btn-quiet">Gerenciar fontes</a>
-      <form method="post" action="/descobrir/atualizar">
+      <form method="post" action="/descobrir/atualizar"
+            hx-post="/descobrir/atualizar" hx-target="#descobrir-conteudo" hx-select="#descobrir-conteudo" hx-swap="outerHTML"
+            hx-disabled-elt="find button">
         <button type="submit" class="btn btn-primary">Atualizar materiais</button>
       </form>
     </div>
   </header>
+
+  <div id="descobrir-conteudo">
 
   {% set aviso = request.query_params.get('atualizado') %}
   {% if aviso is not none %}
@@ -32,7 +36,7 @@
 
   {% if jobs.pending + jobs.running > 0 %}
   {% set counts = jobs %}
-  <div class="mt-4" hx-get="/descobrir/progresso" hx-trigger="load, every 2s" hx-swap="innerHTML">
+  <div id="job-progress" class="mt-4" hx-get="/descobrir/progresso" hx-trigger="load, every 2s" hx-swap="innerHTML">
     {% include "partials/progress.html" %}
   </div>
   {% endif %}
@@ -45,7 +49,8 @@
       </span>
       <span class="filter-toggle" aria-hidden="true"></span>
     </summary>
-    <form method="get" action="/descobrir" class="filter-grid mt-4">
+    <form method="get" action="/descobrir" class="filter-grid mt-4"
+          hx-get="/descobrir" hx-target="#feed" hx-select="#feed" hx-swap="outerHTML" hx-push-url="true">
       <label class="flex min-w-0 flex-col gap-1 text-sm">Fonte
         <select name="fonte" class="field">
           <option value="">Todas as fontes</option>
@@ -84,7 +89,8 @@
       </label>
       <div class="filter-actions">
         <button type="submit" class="btn btn-primary">Aplicar filtros</button>
-        <a href="/descobrir" class="btn btn-quiet">Limpar</a>
+        <a href="/descobrir" class="btn btn-quiet"
+           hx-get="/descobrir" hx-target="#feed" hx-select="#feed" hx-swap="outerHTML" hx-push-url="true">Limpar</a>
       </div>
     </form>
   </details>
@@ -95,6 +101,7 @@
   </div>
   {% endif %}
 
+  <div id="feed">
   <section class="mt-8" aria-labelledby="analisados">
     <div class="section-head">
       <h2 id="analisados">Materiais com análise</h2>
@@ -144,6 +151,8 @@
     <p class="empty-state mt-4 text-sm">Não há materiais sem análise neste momento.</p>
     {% endif %}
   </details>
+  </div>
+  </div>
 
   <details class="disclosure">
     <summary class="disclosure-summary">

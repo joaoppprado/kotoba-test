@@ -40,8 +40,9 @@
       </ul>
     </details>
     {% endif %}
-    <form method="post" action="/materiais/{{ m.id }}/feedback" class="material-feedback">
-      <input type="hidden" name="voltar" value="/descobrir">
+    <form method="post" action="/materiais/{{ m.id }}/feedback" class="material-feedback"
+          hx-post="/materiais/{{ m.id }}/feedback" hx-target="#feed" hx-select="#feed" hx-swap="outerHTML">
+      <input type="hidden" name="voltar" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
       <span class="material-feedback-label">foi:</span>
       {% for value, label in [('hard', 'difícil'), ('good', 'bom'), ('easy', 'fácil')] %}
       <button type="submit" name="feedback" value="{{ value }}"
@@ -49,13 +50,15 @@
       {% endfor %}
     </form>
     <div class="material-actions">
-      <form method="post" action="/materiais/{{ m.id }}/salvar">
-        <input type="hidden" name="voltar" value="/descobrir">
+      <form method="post" action="/materiais/{{ m.id }}/salvar"
+            hx-post="/materiais/{{ m.id }}/salvar" hx-target="#feed" hx-select="#feed" hx-swap="outerHTML">
+        <input type="hidden" name="voltar" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
         <button type="submit" class="btn btn-ghost">{{ 'salvo' if m.saved else 'salvar' }}</button>
       </form>
-      <form method="post" action="/materiais/{{ m.id }}/assistido">
+      <form method="post" action="/materiais/{{ m.id }}/assistido"
+            hx-post="/materiais/{{ m.id }}/assistido" hx-target="#feed" hx-select="#feed" hx-swap="outerHTML">
         <input type="hidden" name="watched" value="{{ '0' if m.watched else '1' }}">
-        <input type="hidden" name="voltar" value="/descobrir">
+        <input type="hidden" name="voltar" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
         <button type="submit" class="btn btn-ghost">{{ 'desmarcar' if m.watched else 'assistido' }}</button>
       </form>
       <a href="{{ m.url }}" target="_blank" rel="noreferrer" class="material-open">abrir ↗</a>

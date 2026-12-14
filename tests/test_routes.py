@@ -51,6 +51,13 @@ def test_htmx_returns_partial(client):
     assert "cobertura estimada" in html
 
 
+def test_htmx_analysis_updates_history_oob(client):
+    html = analyze(client, T1, htmx=True)
+    assert 'hx-swap-oob="innerHTML"' in html
+    assert 'id="historico"' in html
+    assert "私は毎日" in html
+
+
 def test_mark_known_recalculates(client, app):
     html = analyze(client, T2)
     aid = analysis_id(html)
@@ -326,6 +333,26 @@ def test_paste_subtitle_then_mark_word(client, app):
     assert after > before
 
 
+def test_material_htmx_word_action_redirects_back(client, app):
+    client.post("/descobrir/manual", data={"texto": T2, "titulo": "Mat HTMX pagina"})
+    db_path = app.state.paths.real_db
+    mid = sqlite3.connect(db_path).execute(
+        "SELECT id FROM materials WHERE title='Mat HTMX pagina'").fetchone()[0]
+    aid = sqlite3.connect(db_path).execute(
+        "SELECT id FROM analyses WHERE material_id=? ORDER BY id DESC LIMIT 1", (mid,)
+    ).fetchone()[0]
+    page = client.get(f"/materiais/{mid}").text
+    assert 'id="material-page"' in page
+    assert 'hx-select="#material-page"' in page
+    response = client.post(
+        f"/analisar/{aid}/palavra",
+        data={"lemma": "猫", "display": "猫", "action": "known", "voltar": f"/materiais/{mid}"},
+        headers=HTMX, follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == f"/materiais/{mid}"
+
+
 def test_watched_moves_out_of_default_feed(client, app):
     client.post("/descobrir/manual", data={"texto": T1, "titulo": "Para assistir QA"})
     mid = sqlite3.connect(app.state.paths.real_db).execute(
@@ -335,17 +362,20 @@ def test_watched_moves_out_of_default_feed(client, app):
     assert "Para assistir QA" in client.get("/descobrir?assistidos=1").text
 
 
-def test_progress_partial_refreshes_when_done(client, app):
+def test_progress_partial_refreshes_feed_when_done(client, app):
     conn = sqlite3.connect(app.state.paths.real_db)
     conn.execute("INSERT INTO jobs (kind, ref_id, status, created_at) VALUES ('analyze_material', 1, 'pending', 'x')")
     conn.commit()
     response = client.get("/descobrir/progresso")
     assert "na fila" in response.text
+    assert 'hx-trigger="load"' not in response.text
     assert response.headers.get("HX-Refresh") is None
     conn.execute("UPDATE jobs SET status='done'")
     conn.commit()
     response = client.get("/descobrir/progresso")
-    assert response.headers.get("HX-Refresh") == "true"
+    assert 'hx-swap-oob="outerHTML"' in response.text
+    assert 'hx-select="#feed"' in response.text
+    assert response.headers.get("HX-Refresh") is None
 
 
 def test_marking_word_known_propagates_to_other_materials(client, app):
@@ -530,6 +560,13 @@ def test_renshuu_auth_error(client):
     client.app.state.renshuu = BadRenshuu()
     response = client.post("/configuracoes/renshuu/sincronizar", follow_redirects=True)
     assert "Chave inválida" in response.text
+
+
+def test_card_actions_keep_filters_and_swap_feed(client):
+    client.post("/descobrir/manual", data={"texto": T1, "titulo": "Mat HTMX"})
+    page = client.get("/descobrir?ordem=coverage").text
+    assert 'hx-select="#feed"' in page
+    assert 'name="voltar" value="/descobrir?ordem=coverage"' in page
 
 
 def test_feedback_muda_ordem(client, app):
