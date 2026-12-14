@@ -94,7 +94,7 @@
     </div>
 
     {% if erro == 'registro' %}
-    <p class="form-error" role="alert">Registro inválido: use 1–600 minutos e uma data dos últimos 30 dias.</p>
+    <p class="form-error" role="alert">Registro inválido: use de 1 a 600 minutos e uma data entre hoje e 30 dias atrás.</p>
     {% endif %}
 
     {% set reg = registro or {} %}
@@ -150,7 +150,7 @@
     <section class="panel" aria-labelledby="fontes-agora">
       <div class="panel-head">
         <div>
-          <h2 id="fontes-agora">Revisões disponíveis</h2>
+          <h2 id="fontes-agora">Revisões e lições</h2>
           <p class="source-meta">WaniKani e Renshuu, quando conectados.</p>
         </div>
         <a href="/configuracoes#conexoes" class="panel-link">Configurar</a>
@@ -171,7 +171,7 @@
           <p class="source-warning">Não consegui atualizar agora; mostrando os últimos dados.</p>
           {% endif %}
           <p class="source-meta">
-            sincronizado {{ wanikani.last_sync[:16]|replace('T', ' ') if wanikani.last_sync else 'nunca' }}
+            sincronizado em {{ wanikani.last_sync[:16]|replace('T', ' ') if wanikani.last_sync else 'nunca' }}
           </p>
           {% else %}
           <p class="source-empty">
@@ -195,13 +195,13 @@
           {% if renshuu.has_cache %}
           <div class="source-stats">
             <span class="source-stat"><b>{{ renshuu.reviews }}</b><small>revisões</small></span>
-            <span class="source-stat"><b>{{ renshuu.new }}</b><small>novas</small></span>
+            <span class="source-stat"><b>{{ renshuu.new }}</b><small>itens novos</small></span>
           </div>
           <p class="source-meta">
             hoje {{ renshuu.today_all or 0 }} · total {{ renshuu.total or 0 }}{% if renshuu.streak %} · {{ renshuu.streak }} dias{% endif %}
           </p>
           {% if renshuu.calls_today is not none %}
-          <p class="source-meta">API {{ renshuu.calls_today }}/{{ renshuu.daily_allowance }}</p>
+          <p class="source-meta">chamadas à API {{ renshuu.calls_today }}/{{ renshuu.daily_allowance }}</p>
           {% endif %}
           {% if renshuu.error %}
           <p class="source-warning">Não consegui atualizar agora; mostrando os últimos dados.</p>
@@ -326,7 +326,7 @@
     canvases.forEach((canvas) => {
       const note = document.createElement("p");
       note.className = "chart-empty text-sm text-muted";
-      note.textContent = "Os gráficos precisam de internet para carregar.";
+      note.textContent = "Não foi possível carregar os gráficos.";
       canvas.replaceWith(note);
     });
     return;

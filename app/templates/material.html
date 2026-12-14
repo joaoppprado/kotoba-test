@@ -16,9 +16,9 @@
     </p>
     <div class="material-tags">
       {% if analysis %}
-      <span class="chip chip-{{ analysis.band }}">cobertura {{ analysis.coverage_pct }}%</span>
+      <span class="chip chip-{{ analysis.band }}">cobertura {{ analysis.coverage_pct ~ '%' if analysis.coverage_pct is not none else 'n/d' }}</span>
       {% endif %}
-      {% set legenda = {'manual': 'legenda manual', 'auto': 'legenda automática', 'pasted': 'legenda colada', 'rss': 'texto do RSS', 'none': 'sem legenda'} %}
+      {% set legenda = {'manual': 'legenda manual', 'auto': 'legenda automática', 'pasted': 'legenda colada', 'rss': 'texto do RSS', 'none': 'sem legenda', 'api_manual': 'legenda manual', 'api_auto': 'legenda automática'} %}
       <span class="chip chip-na">{{ legenda.get(material.subtitle_status, 'sem análise') }}</span>
       {% if material.saved %}<span class="chip chip-easy">salvo</span>{% endif %}
       {% if material.watched %}<span class="chip chip-easy">assistido</span>{% endif %}
@@ -38,7 +38,7 @@
     </form>
     {% if not analysis and not material.watched %}
     <form method="post" action="/materiais/{{ material.id }}/reanalisar" hx-post="/materiais/{{ material.id }}/reanalisar">
-      <button type="submit" class="btn btn-ghost">tentar análise</button>
+      <button type="submit" class="btn btn-ghost">Tentar analisar</button>
     </form>
     {% endif %}
   </div>
@@ -64,19 +64,19 @@
 
   {% if erro %}
   <p class="notice notice-error" role="alert">
-    {% if erro == 'vazio' %}Cole algum texto para analisar.{% elif erro == 'limite' %}Texto acima do limite.{% else %}Não deu para salvar.{% endif %}
+    {% if erro == 'vazio' %}Cole algum texto para analisar.{% elif erro == 'limite' %}Texto acima do limite de {{ max_chars }} caracteres.{% else %}Não consegui salvar o texto. Tente de novo.{% endif %}
   </p>
   {% endif %}
 
   <section class="material-section" aria-labelledby="analise">
     <div class="section-head">
       <h2 id="analise">Análise do material</h2>
-      {% if analysis %}<span class="tabular-nums">{{ analysis.known_tokens }} conhecidas · {{ analysis.unknown_tokens }} novas</span>{% endif %}
+      {% if analysis %}<span class="tabular-nums">{{ analysis.known_tokens }} ocorrências conhecidas · {{ analysis.unknown_tokens }} novas</span>{% endif %}
     </div>
     {% if analysis %}
     <p class="material-analysis-line">
-      {{ analysis.coverage_pct }}% de cobertura estimada · {{ analysis.lexical_coverage_pct }}% por léxico ·
-      {{ analysis.unknown_tokens }} ocorrências novas
+      {{ analysis.coverage_pct ~ '%' if analysis.coverage_pct is not none else 'n/d' }} de cobertura estimada ·
+      {{ analysis.lexical_coverage_pct ~ '%' if analysis.lexical_coverage_pct is not none else 'n/d' }} de palavras únicas
     </p>
     {% if words %}
     {% set per_page = 5 %}
@@ -151,11 +151,11 @@
       <h2 id="legenda">Legenda</h2>
     </div>
     {% if subtitle %}
-    <p class="material-analysis-line">Texto salvo: {{ subtitle.char_count }} caracteres ({{ subtitle.origin }}).</p>
+    <p class="material-analysis-line">Texto salvo: {{ subtitle.char_count }} caracteres ({{ legenda.get(subtitle.origin, subtitle.origin) }}).</p>
     {% endif %}
     <form method="post" action="/materiais/{{ material.id }}/legenda" class="material-subtitle-form"
           hx-post="/materiais/{{ material.id }}/legenda">
-      <label for="texto">Colar uma legenda ou texto</label>
+      <label for="texto">Legenda ou texto</label>
       <textarea id="texto" name="texto" rows="8" maxlength="{{ max_chars }}"
                 class="field mt-2 font-jp" lang="ja" hx-preserve="true"
                 placeholder="Cole aqui a legenda do vídeo ou o texto do artigo.">{% if subtitle and not analysis %}{{ subtitle.text }}{% endif %}</textarea>

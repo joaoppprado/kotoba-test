@@ -10,14 +10,14 @@
   <div class="material-body">
     <div class="material-head">
       <a href="/materiais/{{ m.id }}" class="material-title">{{ m.title }}</a>
-      <span class="chip chip-{{ band }} shrink-0 tabular-nums">cobertura {{ m.coverage_pct }}%</span>
+      <span class="chip chip-{{ band }} shrink-0 tabular-nums">cobertura {{ m.coverage_pct ~ '%' if m.coverage_pct is not none else 'n/d' }}</span>
     </div>
     <p class="material-meta">
       {{ m.source_name or 'manual' }}{% if m.published_at %} · {{ m.published_at[:10] }}{% endif %}
       {% if m.duration_seconds %} · {{ m.duration_seconds // 60 }} min{% endif %}
     </p>
     <div class="material-tags">
-      {% set legenda = {'manual': 'legenda manual', 'auto': 'legenda automática', 'pasted': 'legenda colada', 'rss': 'texto do RSS'} %}
+      {% set legenda = {'manual': 'legenda manual', 'auto': 'legenda automática', 'pasted': 'legenda colada', 'rss': 'texto do RSS', 'none': 'sem legenda'} %}
       <span class="chip chip-na">{{ legenda.get(m.subtitle_status, m.subtitle_status) }}</span>
       {% if m.saved %}<span class="chip chip-easy">salvo</span>{% endif %}
     </div>
@@ -53,13 +53,13 @@
       <form method="post" action="/materiais/{{ m.id }}/salvar"
             hx-post="/materiais/{{ m.id }}/salvar" hx-target="#feed" hx-select="#feed" hx-swap="outerHTML">
         <input type="hidden" name="voltar" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
-        <button type="submit" class="btn btn-ghost">{{ 'salvo' if m.saved else 'salvar' }}</button>
+        <button type="submit" class="btn btn-ghost">{{ 'remover dos salvos' if m.saved else 'salvar' }}</button>
       </form>
       <form method="post" action="/materiais/{{ m.id }}/assistido"
             hx-post="/materiais/{{ m.id }}/assistido" hx-target="#feed" hx-select="#feed" hx-swap="outerHTML">
         <input type="hidden" name="watched" value="{{ '0' if m.watched else '1' }}">
         <input type="hidden" name="voltar" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
-        <button type="submit" class="btn btn-ghost">{{ 'desmarcar' if m.watched else 'assistido' }}</button>
+        <button type="submit" class="btn btn-ghost">{{ 'desmarcar assistido' if m.watched else 'marcar assistido' }}</button>
       </form>
       <a href="{{ m.url }}" target="_blank" rel="noreferrer" class="material-open">abrir ↗<span class="sr-only"> (abre em nova aba)</span></a>
     </div>

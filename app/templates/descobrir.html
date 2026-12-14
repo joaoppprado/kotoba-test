@@ -20,16 +20,16 @@
   <div id="descobrir-conteudo">
 
   {% set aviso = request.query_params.get('atualizado') %}
+  {% set erros = request.query_params.get('erros', '0') %}
   {% if aviso is not none %}
   <p class="notice">
-    {{ aviso }} materiais atualizados
-    {% if request.query_params.get('erros', '0') != '0' %} · {{ request.query_params.get('erros') }} fonte(s) com erro{% endif %}.
+    {{ aviso }} {{ 'material atualizado' if aviso == '1' else 'materiais atualizados' }}{% if erros != '0' %} · {{ erros }} {{ 'fonte com erro' if erros == '1' else 'fontes com erro' }}{% endif %}.
   </p>
   {% endif %}
   {% if request.query_params.get('erro') %}
   <p class="notice notice-error" role="alert">
-    {% if request.query_params.get('erro') == 'url' %}URL inválida.
-    {% elif request.query_params.get('erro') == 'limite' %}Texto acima do limite.
+    {% if request.query_params.get('erro') == 'url' %}URL inválida. Use um endereço começando com http:// ou https://.
+    {% elif request.query_params.get('erro') == 'limite' %}Texto acima do limite de {{ max_chars }} caracteres.
     {% else %}Informe uma URL ou um texto.{% endif %}
   </p>
   {% endif %}
@@ -103,7 +103,7 @@
 
   {% if not sources %}
   <div class="empty-state mt-6 text-sm">
-    Você ainda não adicionou fontes. <a href="/configuracoes#fontes" class="font-semibold underline underline-offset-4">Adicionar uma fonte</a> para ver materiais aqui.
+    Você ainda não adicionou fontes. <a href="/configuracoes#fontes" class="font-semibold underline underline-offset-4">Adicione uma fonte</a> para ver materiais aqui.
   </div>
   {% endif %}
 
@@ -127,7 +127,7 @@
       {% endfor %}
     </div>
     {% else %}
-    <p class="empty-state mt-4 text-sm">Nenhum material corresponde a esses filtros. Ajuste os critérios ou limpe a busca.</p>
+    <p class="empty-state mt-4 text-sm">Nenhum material corresponde a esses filtros. Ajuste os filtros ou clique em Limpar.</p>
     {% endif %}
   </section>
 
@@ -137,7 +137,7 @@
       <span class="disclosure-count">{{ feed.unanalyzed|length }} materiais</span>
       <span class="disclosure-chevron" aria-hidden="true"></span>
     </summary>
-    <p class="disclosure-note">A legenda não pôde ser lida. Abra um material para colar o texto manualmente.</p>
+    <p class="disclosure-note">Estes materiais ainda não têm análise. Abra um para colar o texto manualmente.</p>
     {% if feed.unanalyzed %}
     <ul class="plain-list">
       {% for m in feed.unanalyzed %}
@@ -165,16 +165,16 @@
       <span class="disclosure-title">Adicionar um material</span>
       <span class="disclosure-chevron" aria-hidden="true"></span>
     </summary>
-    <p class="disclosure-note">Cole um link de vídeo, uma URL de artigo ou um trecho em japonês.</p>
+    <p class="disclosure-note">Preencha ao menos um: link do vídeo, URL do artigo ou trecho em japonês. O título é opcional.</p>
     <form method="post" action="/descobrir/manual" class="manual-form">
-      <label>URL (opcional)
+      <label>URL do vídeo ou artigo
         <input name="url" class="field" placeholder="https://www.youtube.com/watch?v=...">
       </label>
       <label>Título (opcional)
         <input name="titulo" class="field" placeholder="Nome para identificar o material">
       </label>
-      <label class="manual-wide">Texto em japonês (opcional)
-        <textarea name="texto" rows="4" class="field font-jp" lang="ja" placeholder="Cole aqui o texto que quer analisar."></textarea>
+      <label class="manual-wide">Texto em japonês
+        <textarea name="texto" rows="4" maxlength="{{ max_chars }}" class="field font-jp" lang="ja" placeholder="Cole aqui o texto que quer analisar."></textarea>
       </label>
       <button type="submit" class="btn btn-quiet justify-self-start">Adicionar material</button>
     </form>

@@ -104,7 +104,7 @@ def test_hoje_register_updates_goal_panel(client):
 def test_theme_defaults_to_dark(client):
     page = client.get("/").text
     assert 'class="dark"' in page
-    assert any(label in page for label in ("Nenhuma fonte configurada", "fonte configurada", "fontes configuradas"))
+    assert "Nenhuma conexão configurada" in page
     assert 'class="dark"' not in client.get("/?tema=light").text
 
 

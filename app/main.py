@@ -131,8 +131,9 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             else bool(os.environ.get("RENSHUU_API_KEY", "").strip()),
         ))
         connection_summary = (
-            "Nenhuma fonte configurada" if connection_count == 0
-            else f"{connection_count} fonte{'s' if connection_count != 1 else ''} configurada{'s' if connection_count != 1 else ''}"
+            "Nenhuma conexão configurada" if connection_count == 0
+            else ("1 conexão configurada" if connection_count == 1
+                  else f"{connection_count} conexões configuradas")
         )
         ctx = {
             "request": request,
@@ -256,7 +257,7 @@ def create_app(paths: config.AppPaths | None = None, lookup: Lookup | None = Non
             context=base_ctx(
                 request, "descobrir", feed=cards, sources=discovery.list_sources(conn),
                 jobs=discovery.job_counts(conn), filters=filters,
-                band_min=band_min, band_max=band_max,
+                band_min=band_min, band_max=band_max, max_chars=config.MAX_TEXT_CHARS,
             ),
         )
 

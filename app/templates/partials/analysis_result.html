@@ -13,7 +13,7 @@
       <span class="chip chip-{{ result.band }}">{{ band_label }}</span>
     </div>
     <p class="result-counts">
-      {{ result.words|length }} novas · {{ result.known }} conhecidas · {{ result.ignored }} ignoradas
+      {{ result.unknown }} ocorrências novas · {{ result.known }} conhecidas · {{ result.ignored }} ignoradas
     </p>
   </div>
 
@@ -22,7 +22,7 @@
     <span><span class="dot state-unknown" aria-hidden="true"></span>novo</span>
     <span><span class="dot state-ignored" aria-hidden="true"></span>ignorado</span>
     <span><span class="dot state-neutral" aria-hidden="true"></span>neutro</span>
-    <span class="result-lexical">léxico: {{ '%.1f'|format(result.lexical_coverage) if result.lexical_coverage is not none else 'n/d' }}%</span>
+    <span class="result-lexical">palavras únicas: {{ '%.1f'|format(result.lexical_coverage) if result.lexical_coverage is not none else 'n/d' }}%</span>
   </div>
 
   <div class="result-text font-jp" lang="ja">
@@ -72,9 +72,9 @@
   {% endif %}
 
   <div class="result-footer">
-    <span class="tabular-nums">{{ result.total_tokens }} tokens · {{ result.neutral }} neutros</span>
+    <span class="tabular-nums">{{ result.total_tokens }} ocorrências · {{ result.neutral }} neutras</span>
     <form method="post" action="/analisar/historico/{{ analysis_id }}/excluir">
-      <button type="submit">excluir do histórico</button>
+      <button type="submit" onclick="return confirm('Excluir esta análise do histórico?')">excluir do histórico</button>
     </form>
   </div>
 </section>

@@ -80,7 +80,7 @@
                 </label>
                 <button type="submit" class="btn btn-quiet">Salvar meta</button>
                 {% if request.query_params.get('erro') == 'meta' %}
-                <span class="field-error" role="alert">Use um valor entre 0 e 10080.</span>
+                <span class="field-error" role="alert">Use um valor entre 0 e 10080 minutos.</span>
                 {% endif %}
               </form>
             </div>
@@ -168,7 +168,7 @@
             <p class="service-meta">
               {% if wanikani.username %}usuário {{ wanikani.username }}{% if wanikani.level %} · nível {{ wanikani.level }}{% endif %} · {% endif %}
               {{ wanikani_guru }} palavras em Guru+
-              {% if wanikani.last_sync %}· sincronizado {{ wanikani.last_sync[:16]|replace('T', ' ') }}{% endif %}
+              {% if wanikani.last_sync %}· sincronizado em {{ wanikani.last_sync[:16]|replace('T', ' ') }}{% endif %}
             </p>
             {% if wanikani.reviews is not none %}
             <p class="service-meta">Revisões {{ wanikani.reviews }} · lições {{ wanikani.lessons }}</p>
@@ -205,10 +205,10 @@
             <p class="service-meta">
               {% if renshuu.today_all is not none %}hoje {{ renshuu.today_all }} · total {{ renshuu.total }} · streak {{ renshuu.streak }} · {% endif %}
               {{ renshuu_terms }} termos no cache
-              {% if renshuu.last_sync %}· sincronizado {{ renshuu.last_sync[:16]|replace('T', ' ') }}{% endif %}
+              {% if renshuu.last_sync %}· sincronizado em {{ renshuu.last_sync[:16]|replace('T', ' ') }}{% endif %}
             </p>
             {% if renshuu.has_cache %}
-            <p class="service-meta">Revisões {{ renshuu.reviews }} · novas {{ renshuu.new }} · API {{ renshuu.calls_today }}/{{ renshuu.daily_allowance }}</p>
+            <p class="service-meta">Revisões {{ renshuu.reviews }} · itens novos {{ renshuu.new }}{% if renshuu.calls_today is not none %} · chamadas à API {{ renshuu.calls_today }}/{{ renshuu.daily_allowance }}{% endif %}</p>
             {% endif %}
             {% if renshuu.error %}
             {% set rs_err = {'auth': 'chave inválida', 'rate': 'limite atingido', 'server': 'Renshuu fora do ar', 'network': 'sem conexão', 'http': 'resposta inesperada', 'local': 'erro ao salvar localmente', 'pro': 'recurso Pro'}.get(renshuu.error, renshuu.error) %}
@@ -237,7 +237,7 @@
           {% if request.query_params.get('fonte') == 'ok' %}
           <p class="notice" role="status">Fonte adicionada.</p>
           {% elif request.query_params.get('fonte') == 'erro' %}
-          <p class="notice notice-error" role="alert">Não consegui adicionar: URL inválida, canal não encontrado ou fonte já existe.</p>
+          <p class="notice notice-error" role="alert">Não consegui adicionar a fonte. Confira a URL e se ela já está na lista.</p>
           {% endif %}
 
           <div class="settings-block">
@@ -277,7 +277,7 @@
                     <span class="chip {{ 'chip-ideal' if s.enabled else 'chip-na' }}">{{ 'ativa' if s.enabled else 'desligada' }}</span>
                   </p>
                   <p class="settings-item-meta">
-                    {{ 'YouTube' if s.kind == 'youtube_channel' else 'RSS' }} · {{ s.materials }} materiais{% if s.last_fetch_at %} · buscada {{ s.last_fetch_at[:10] }}{% endif %}
+                    {{ 'YouTube' if s.kind == 'youtube_channel' else 'RSS' }} · {{ s.materials }} materiais{% if s.last_fetch_at %} · última busca {{ s.last_fetch_at[:10] }}{% endif %}
                   </p>
                   {% if s.last_error %}<p class="settings-item-error">{{ s.last_error }}</p>{% endif %}
                 </div>
