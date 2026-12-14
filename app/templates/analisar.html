@@ -14,7 +14,7 @@
           hx-post="/analisar" hx-target="#resultado" hx-swap="innerHTML">
       <label for="texto" class="analysis-form-title">Texto em japonês ou legenda</label>
       <textarea id="texto" name="text" rows="8" maxlength="{{ max_chars }}"
-                class="field analysis-textarea font-jp"
+                class="field analysis-textarea font-jp" lang="ja"
                 placeholder="私は毎日日本語を勉強します。">{{ text }}</textarea>
       <div class="analysis-form-foot">
         <span id="contador" class="analysis-counter" aria-live="off">0 / {{ max_chars }} caracteres</span>

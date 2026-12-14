@@ -764,7 +764,7 @@ section[id] { scroll-margin-top: 1.5rem; }
 .dot { display: inline-block; width: 0.625rem; height: 0.625rem; flex: none; border-radius: 50%; }
 .tok { border-radius: 0.2rem; padding: 0 0.08em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .tok-known { background: color-mix(in srgb, var(--known) 17%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--known) 62%, transparent); }
-.tok-unknown { background: color-mix(in srgb, var(--unknown) 14%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--unknown) 62%, transparent); }
+.tok-unknown { background: color-mix(in srgb, var(--unknown) 14%, transparent); border-bottom: 2px dashed color-mix(in srgb, var(--unknown) 62%, transparent); }
 .tok-ignored { color: var(--ignored); text-decoration: line-through; text-decoration-style: dotted; }
 .tok-neutral { color: inherit; }
 

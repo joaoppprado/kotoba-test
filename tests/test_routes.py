@@ -161,9 +161,9 @@ def test_html_is_escaped(client):
 
 def test_config_add_and_remove_known(client):
     client.post("/configuracoes/conhecidas", data={"palavra": "東京"})
-    assert '<span class="font-jp">東京</span>' in client.get("/configuracoes").text
+    assert '<span class="font-jp" lang="ja">東京</span>' in client.get("/configuracoes").text
     client.post("/configuracoes/conhecidas/remover", data={"lemma": "東京"})
-    assert '<span class="font-jp">東京</span>' not in client.get("/configuracoes").text
+    assert "東京" not in client.get("/configuracoes").text
 
 
 def test_import_known(client):

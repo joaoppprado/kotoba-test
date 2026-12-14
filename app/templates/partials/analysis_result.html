@@ -25,7 +25,7 @@
     <span class="result-lexical">léxico: {{ '%.1f'|format(result.lexical_coverage) if result.lexical_coverage is not none else 'n/d' }}%</span>
   </div>
 
-  <div class="result-text font-jp">
+  <div class="result-text font-jp" lang="ja">
     {% for seg in result.segments %}
       {% if seg.state == 'plain' %}{{ seg.text }}{% else %}<span class="tok tok-{{ seg.state }}">{{ seg.text }}</span>{% endif %}
     {% endfor %}
@@ -42,8 +42,8 @@
     <li class="word-row">
       <div class="word-main">
         <p class="word-title">
-          <span class="font-jp word-display">{{ w.display }}</span>
-          {% if w.reading %}<span class="font-jp word-reading">{{ w.reading }}</span>{% endif %}
+          <span class="font-jp word-display" lang="ja">{{ w.display }}</span>
+          {% if w.reading %}<span class="font-jp word-reading" lang="ja">{{ w.reading }}</span>{% endif %}
         </p>
         <p class="word-gloss">{{ w.gloss or 'sem definição no dicionário' }}</p>
       </div>

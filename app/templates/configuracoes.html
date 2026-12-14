@@ -312,7 +312,7 @@
             </div>
             <form method="post" action="/configuracoes/conhecidas" class="settings-form">
               <label class="grow">palavra
-                <input name="palavra" required placeholder="ex.: 日本語" class="field font-jp" autocomplete="off">
+                <input name="palavra" required placeholder="ex.: 日本語" class="field font-jp" lang="ja" autocomplete="off">
               </label>
               <button type="submit" class="btn btn-primary">Adicionar</button>
             </form>
@@ -323,8 +323,8 @@
                 {% for k in known %}
                 <li class="settings-item">
                   <span class="settings-item-main">
-                    <span class="font-jp">{{ k.display }}</span>
-                    {% if k.reading %}<span class="ml-2 font-jp text-muted dark:text-night-muted text-xs">{{ k.reading }}</span>{% endif %}
+                    <span class="font-jp" lang="ja">{{ k.display }}</span>
+                    {% if k.reading %}<span class="ml-2 font-jp text-muted dark:text-night-muted text-xs" lang="ja">{{ k.reading }}</span>{% endif %}
                   </span>
                   <form method="post" action="/configuracoes/conhecidas/remover">
                     <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
@@ -364,7 +364,7 @@
               <ul class="settings-list">
                 {% for k in ignored %}
                 <li class="settings-item">
-                  <span class="settings-item-main font-jp">{{ k.display }}</span>
+                  <span class="settings-item-main font-jp" lang="ja">{{ k.display }}</span>
                   <form method="post" action="/configuracoes/ignoradas/remover">
                     <input type="hidden" name="lemma" value="{{ k.lemma_norm }}">
                     <input type="hidden" name="voltar" value="/configuracoes?pg_conhecidas={{ pg_conhecidas }}&pg_ignoradas={{ pg_ignoradas }}#conhecimento">
@@ -399,7 +399,7 @@
             </div>
             <form method="post" action="/configuracoes/importar" class="settings-form-block">
               <label>palavras
-                <textarea name="linhas" rows="3" class="field font-jp" placeholder="日本語&#10;学生&#10;猫"></textarea>
+                <textarea name="linhas" rows="3" class="field font-jp" lang="ja" placeholder="日本語&#10;学生&#10;猫"></textarea>
               </label>
               <button type="submit" class="btn btn-quiet">Importar</button>
             </form>

@@ -25,8 +25,8 @@
     <ul class="material-words">
       {% for w in words %}
       <li class="material-word">
-        <span class="font-jp">{{ w.display }}</span>
-        {% if w.reading %}<span class="material-reading font-jp">{{ w.reading }}</span>{% endif %}
+        <span class="font-jp" lang="ja">{{ w.display }}</span>
+        {% if w.reading %}<span class="material-reading font-jp" lang="ja">{{ w.reading }}</span>{% endif %}
         <span class="material-gloss">{{ w.gloss or '' }}</span>
       </li>
       {% endfor %}

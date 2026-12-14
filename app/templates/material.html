@@ -91,8 +91,8 @@
       <li class="word-row">
         <div class="word-main">
           <p class="word-title">
-            <span class="font-jp word-display">{{ w.display }}</span>
-            {% if w.reading %}<span class="font-jp word-reading">{{ w.reading }}</span>{% endif %}
+            <span class="font-jp word-display" lang="ja">{{ w.display }}</span>
+            {% if w.reading %}<span class="font-jp word-reading" lang="ja">{{ w.reading }}</span>{% endif %}
             <span class="word-count">{{ w.occurrences }}×</span>
           </p>
           <p class="word-gloss">{{ w.gloss or 'sem definição no dicionário' }}</p>
@@ -157,7 +157,7 @@
           hx-post="/materiais/{{ material.id }}/legenda">
       <label for="texto">Colar uma legenda ou texto</label>
       <textarea id="texto" name="texto" rows="8" maxlength="{{ max_chars }}"
-                class="field mt-2 font-jp" hx-preserve="true"
+                class="field mt-2 font-jp" lang="ja" hx-preserve="true"
                 placeholder="Cole aqui a legenda do vídeo ou o texto do artigo.">{% if subtitle and not analysis %}{{ subtitle.text }}{% endif %}</textarea>
       <div class="material-subtitle-actions">
         <button type="submit" class="btn btn-primary">Salvar e analisar</button>
